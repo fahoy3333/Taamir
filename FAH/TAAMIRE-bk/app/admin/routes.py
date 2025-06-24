@@ -1,0 +1,183 @@
+from fastapi import APIRouter, HTTPException, Depends
+from bson import ObjectId
+from datetime import datetime
+import subprocess
+from passlib.context import CryptContext
+from app.database import users_col, companies_col, categories_col, products_col, db
+from app.models import (
+    UserUpdate, UserCreate,
+    ProductCreate, ProductUpdate,
+    CategoryCreate, CategoryUpdate,
+    CompanyCreate, CompanyUpdate,
+)
+from app.deps import admin_required
+from app.utils.security import get_password_hash
+
+router = APIRouter(tags=["Admin"])
+
+pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
+
+# ================= SERIALIZE OBJECTID =================
+def serialize_objectid(document):
+    if isinstance(document, dict):
+        for key, value in document.items():
+            if isinstance(value, ObjectId):
+                document[key] = str(value)  # Convert ObjectId to string
+            elif isinstance(value, list):
+                for item in value:
+                    serialize_objectid(item)
+            elif isinstance(value, dict):
+                serialize_objectid(value)
+    return document
+
+# ================= USERS =================
+@router.get("/users/check-admin")
+async def check_if_admin():
+    """
+    Vérifie si un administrateur existe.
+    """
+    admin_user = await users_col.find_one({"phone_number": "9999", "role": "admin"})
+    if not admin_user:
+        logger.warning("Aucun utilisateur admin trouvé dans la base de données. Création d'un administrateur par défaut.")
+        default_admin = {
+            "phone_number": "9999",
+            "name": "Super Admin",
+            "role": "admin",
+            "status": UserStatus.approved.value,
+            "hashed_password": get_password_hash("admin123"),
+            "created_at": datetime.utcnow()
+        }
+        await users_col.insert_one(default_admin)
+        return {"message": "Super admin created successfully."}
+    return {"message": "Super admin exists."}
+
+@router.get("/users")
+async def get_all_approved_users(_: dict = Depends(admin_required)):
+    """
+    Récupère tous les utilisateurs approuvés.
+    """
+    users = await users_col.find({"status": "approved"}).to_list(None)
+    users = [serialize_objectid(user) for user in users]  # Serialize ObjectId
+    return {"users": users}
+
+@router.get("/users/pending-approval")
+async def get_pending_users(_: dict = Depends(admin_required)):
+    """
+    Fetch all pending users with optimized query.
+    """
+    users = await users_col.find({"status": "pending"}, {"_id": 1, "name": 1, "phone_number": 1}).to_list(None)
+    users = [serialize_objectid(user) for user in users]  # Serialize ObjectId
+    return {"users": users}
+
+@router.post("/users/{user_id}/approve")
+async def approve_user(user_id: str, _: dict = Depends(admin_required)):
+    """
+    Approuve un utilisateur en attente.
+    """
+    try:
+        oid = ObjectId(user_id)
+    except:
+        raise HTTPException(status_code=400, detail="Invalid user ID")
+    result = await users_col.update_one({"_id": oid}, {"$set": {"status": "approved"}})
+    if result.modified_count == 0:
+        raise HTTPException(status_code=404, detail="User not found or already approved")
+    return {"message": "User approved"}
+
+# ================= PRODUCTS =================
+@router.get("/products")
+async def get_products(_: dict = Depends(admin_required)):
+    """
+    Fetch all products.
+    """
+    products = await products_col.find().to_list(None)
+    products = [serialize_objectid(product) for product in products]  # Serialize ObjectId
+    return {"products": products}
+
+@router.post("/products")
+async def create_product(product: ProductCreate, _: dict = Depends(admin_required)):
+    product_data = product.dict()
+    product_data["created_at"] = datetime.utcnow()
+    result = await products_col.insert_one(product_data)
+    product_data["id"] = str(result.inserted_id)
+    product_data.pop("_id", None)
+    return product_data
+
+# ================= CATEGORIES =================
+@router.get("/categories")
+async def get_categories(_: dict = Depends(admin_required)):
+    """
+    Fetch all categories.
+    """
+    categories = await categories_col.find().to_list(None)
+    categories = [serialize_objectid(category) for category in categories]  # Serialize ObjectId
+    return {"categories": categories}
+
+@router.get("/categories/full")
+async def get_categories_with_details(_: dict = Depends(admin_required)):
+    categories = []
+    async for category in categories_col.find():
+        category_id = category["_id"]
+        products = await products_col.find({"category_id": category_id}).to_list(None)
+        companies = await companies_col.find({"category_id": category_id}).to_list(None)
+        
+        for product in products:
+            product["id"] = str(product["_id"])
+            product.pop("_id", None)
+        for company in companies:
+            company["id"] = str(company["_id"])
+            company.pop("_id", None)
+
+        category["products"] = products
+        category["companies"] = companies
+        category["id"] = str(category["_id"])
+        category.pop("_id", None)
+        categories.append(category)
+
+    categories = [serialize_objectid(category) for category in categories]  # Serialize ObjectId
+    return {"categories": categories}
+
+# ================= COMPANIES =================
+@router.get("/companies")
+async def get_all_companies(_: dict = Depends(admin_required)):
+    companies = await companies_col.find().to_list(None)
+    companies = [serialize_objectid(company) for company in companies]  # Serialize ObjectId
+    return {"companies": companies}
+
+@router.post("/companies")
+async def create_company(company: CompanyCreate, _: dict = Depends(admin_required)):
+    company_data = company.dict()
+    company_data["created_at"] = datetime.utcnow()
+    result = await companies_col.insert_one(company_data)
+    company_data["id"] = str(result.inserted_id)
+    company_data.pop("_id", None)
+    return company_data
+
+# ================= RESET DATA =================
+@router.post("/admin/reset-data")
+async def reset_data():
+    """
+    Réinitialise les données en exécutant le script seed_data.py.
+    """
+    try:
+        result = subprocess.run(
+            ["python", "seed_data.py"],  # Exécute le script seed_data.py
+            capture_output=True,
+            text=True,
+            check=True
+        )
+        return {"message": "Données réinitialisées avec succès.", "output": result.stdout}
+    except subprocess.CalledProcessError as e:
+        raise HTTPException(status_code=500, detail=f"Erreur lors de la réinitialisation des données : {e.stderr}")
+
+@router.delete("/admin/delete-all")
+async def delete_all_data():
+    """
+    Supprime toutes les données des collections MongoDB.
+    """
+    try:
+        collections = ["users", "categories", "companies", "products", "orders"]
+        for collection in collections:
+            await db[collection].delete_many({}) 
+        return {"message": "Toutes les données ont été supprimées avec succès."}
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"Erreur lors de la suppression des données : {str(e)}")
