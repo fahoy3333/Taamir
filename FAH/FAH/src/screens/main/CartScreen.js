@@ -9,8 +9,6 @@ import {
   SafeAreaView,
   ScrollView,
   Alert,
-  Platform,
-  Linking,
   TextInput,
 } from "react-native";
 import { Feather } from "@expo/vector-icons";
@@ -45,7 +43,7 @@ export default function CartScreen() {
     0
   );
 
-  const handleSendToTaamir = async () => {
+  const handleSendToTaamir = () => {
     if (!fullName.trim() || !phoneNumber.trim()) {
       Alert.alert(
         language === "ar" ? "خطأ" : "Erreur",
@@ -64,51 +62,11 @@ export default function CartScreen() {
       return;
     }
 
-    let message =
-      language === "ar"
-        ? `*طلبية من ${fullName}*\n\n`
-        : `*Commande de ${fullName}*\n\n`;
-
-    message +=
-      language === "ar"
-        ? `*تفاصيل المستخدم:*\n- الاسم: ${fullName}\n- الهاتف: ${phoneNumber}\n\n`
-        : `*Détails de l'utilisateur:*\n- Nom: ${fullName}\n- Téléphone: ${phoneNumber}\n\n`;
-
-    Object.entries(groupedItems).forEach(([groupKey, items]) => {
-      const [company] = groupKey.split("-");
-      message += `*${company}*\n`;
-      items.forEach((item) => {
-        message += `- ${item.productName}: ${
-          item.quantity
-        } x ${item.price.toFixed(2)} MAD\n`;
-      });
-      message += "\n";
+    navigation.navigate("Checkout", {
+      fullName,
+      phoneNumber,
+      cartItems,
     });
-
-    message +=
-      language === "ar"
-        ? `*إجمالي الكمية*: ${totalQuantity}\n*إجمالي السعر*: ${totalPrice.toFixed(
-            2
-          )} MAD\n`
-        : `*Quantité totale*: ${totalQuantity}\n*Prix total*: ${totalPrice.toFixed(
-            2
-          )} MAD\n`;
-
-    const whatsappUrl = `https://wa.me/+212777442901?text=${encodeURIComponent(
-      message
-    )}`;
-
-    try {
-      await Linking.openURL(whatsappUrl);
-    } catch (error) {
-      console.warn("⚠️ Suppressed error opening WhatsApp:", error.message);
-      Alert.alert(
-        language === "ar" ? "خطأ" : "Erreur",
-        language === "ar"
-          ? "تعذر فتح WhatsApp. يرجى المحاولة مرة أخرى."
-          : "Impossible d'ouvrir WhatsApp. Veuillez réessayer."
-      );
-    }
   };
 
   return (

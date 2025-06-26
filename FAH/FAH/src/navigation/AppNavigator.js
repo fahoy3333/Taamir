@@ -14,6 +14,7 @@ import PendingApprovalScreen from "../screens/auth/PendingApprovalScreen";
 import HomeScreen from "../screens/main/HomeScreen";
 import ProfileScreen from "../screens/main/ProfileScreen";
 import CartScreen from "../screens/main/CartScreen"; // Import CartScreen
+import CheckoutScreen from "../screens/main/CheckoutScreen";
 import AdminDashboardScreen from "../screens/admin/AdminDashboardScreen";
 import AdminProductsScreen from "../screens/admin/products/AdminProductsScreen";
 import EditProductScreen from "../screens/admin/products/EditProductScreen";
@@ -101,6 +102,11 @@ export default function AppNavigator() {
       <Stack.Screen
         name="CartScreen"
         component={CartScreen}
+        options={{ title: t("cart") }}
+      />
+      <Stack.Screen
+        name="Checkout"
+        component={CheckoutScreen}
         options={{ title: t("cart") }}
       />
       <Stack.Screen

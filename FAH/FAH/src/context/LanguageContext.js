@@ -84,10 +84,25 @@ const translations = {
     approveUsers: "الموافقة على المستخدمين",
     manageCategories: "إدارة الفئات",
     manageProducts: "إدارة المنتجات",
+<<<<<<< codex/add-registration-dashboard-for-construction-companies
     technicians: "الفنيين",
     sendToTaamir: "إرسال الطلب إلى تعمير",
   },
   fr: {
+=======
+    sendToTaamir: "إرسال الطلب إلى تعمير",
+    paymentMethod: "طريقة الدفع",
+    cashOnDelivery: "الدفع عند التسليم",
+    paypal: "باي بال",
+    otherPayment: "طرق دفع أخرى",
+    deliveryTime: "موعد التسليم",
+    address: "العنوان",
+    continue: "متابعة",
+    confirmOrder: "تأكيد الطلب",
+    professionals: "المهنيون بالقرب منك",
+  },
+  fr: {
+>>>>>>> main
     appName: "Taamire",
     welcome:
       "Le plus grand marché en ligne pour les matériaux de construction au Maroc",
@@ -163,10 +178,25 @@ const translations = {
     approveUsers: "Approuver les utilisateurs",
     manageCategories: "Gérer les catégories",
     manageProducts: "Gérer les produits",
+<<<<<<< codex/add-registration-dashboard-for-construction-companies
     technicians: "Techniciens",
     sendToTaamir: "Envoyer la commande à TAAMIR",
   },
 };
+=======
+    sendToTaamir: "Envoyer la commande à TAAMIR",
+    paymentMethod: "Mode de paiement",
+    cashOnDelivery: "Paiement à la livraison",
+    paypal: "PayPal",
+    otherPayment: "Autres moyens de paiement",
+    deliveryTime: "Date de livraison",
+    address: "Adresse de livraison",
+    continue: "Continuer",
+    confirmOrder: "Confirmer la commande",
+    professionals: "Professionnels près de chez vous",
+  },
+};
+>>>>>>> main
 
 // Provider component
 export const LanguageProvider = ({ children }) => {
