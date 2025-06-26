@@ -84,6 +84,20 @@ const translations = {
     approveUsers: "الموافقة على المستخدمين",
     manageCategories: "إدارة الفئات",
     manageProducts: "إدارة المنتجات",
+    sendToTaamir: "إرسال الطلب إلى تعمير",
+    companyDashboard: "لوحة تحكم الشركة",
+    addProject: "أضف مشروع",
+    projectName: "اسم المشروع",
+    projectProgress: "التقدم",
+    clients: "العملاء",
+    addClient: "إضافة عميل",
+    clientName: "اسم العميل",
+    payViaWhatsapp: "الدفع عبر واتساب",
+  },
+  fr: {
+
+    manageCategories: "إدارة الفئات",
+    manageProducts: "إدارة المنتجات",
 
     technicians: "الفنيين",
     sendToTaamir: "إرسال الطلب إلى تعمير",
@@ -293,12 +307,24 @@ const translations = {
     approveUsers: "Approuver les utilisateurs",
     manageCategories: "Gérer les catégories",
     manageProducts: "Gérer les produits",
+    sendToTaamir: "Envoyer la commande à TAAMIR",
+    companyDashboard: "Tableau de bord entreprise",
+    addProject: "Ajouter un projet",
+    projectName: "Nom du projet",
+    projectProgress: "Avancement",
+    clients: "Clients",
+    addClient: "Ajouter un client",
+    clientName: "Nom du client",
+    payViaWhatsapp: "Payer via WhatsApp",
+  },
+};
+
+    manageProducts: "Gérer les produits",
 
     technicians: "Techniciens",
     sendToTaamir: "Envoyer la commande à TAAMIR",
   },
 };
-
     sendToTaamir: "Envoyer la commande à TAAMIR",
     errorFetchingCategories: "Erreur lors du chargement des catégories",
     missingCompanyOrCategory: "Veuillez sélectionner l'entreprise et la catégorie",
