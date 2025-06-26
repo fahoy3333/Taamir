@@ -102,6 +102,36 @@ async def create_product(product: ProductCreate, _: dict = Depends(admin_require
     product_data.pop("_id", None)
     return product_data
 
+@router.put("/products/{product_id}")
+async def update_product(product_id: str, updates: dict, _: dict = Depends(admin_required)):
+    """Update a product by ID."""
+    try:
+        oid = ObjectId(product_id)
+    except Exception:
+        raise HTTPException(status_code=400, detail="Invalid product ID")
+
+    result = await products_col.update_one({"_id": oid}, {"$set": updates})
+    if result.modified_count == 0:
+        raise HTTPException(status_code=404, detail="Product not found or no changes made")
+
+    updated = await products_col.find_one({"_id": oid})
+    updated["id"] = str(updated.pop("_id"))
+    return updated
+
+@router.delete("/products/{product_id}")
+async def delete_product(product_id: str, _: dict = Depends(admin_required)):
+    """Delete a product by ID."""
+    try:
+        oid = ObjectId(product_id)
+    except Exception:
+        raise HTTPException(status_code=400, detail="Invalid product ID")
+
+    result = await products_col.delete_one({"_id": oid})
+    if result.deleted_count == 0:
+        raise HTTPException(status_code=404, detail="Product not found")
+
+    return {"message": "Product deleted"}
+
 # ================= CATEGORIES =================
 @router.get("/categories")
 async def get_categories(_: dict = Depends(admin_required)):
@@ -135,6 +165,53 @@ async def get_categories_with_details(_: dict = Depends(admin_required)):
 
     categories = [serialize_objectid(category) for category in categories]  # Serialize ObjectId
     return {"categories": categories}
+
+@router.post("/categories")
+async def create_category(category: CategoryCreate, _: dict = Depends(admin_required)):
+    """Create a new category."""
+    existing = await categories_col.find_one({"name": category.name})
+    if existing:
+        raise HTTPException(status_code=409, detail="Category already exists")
+
+    doc = {"name": category.name, "icon": category.icon, "created_at": datetime.utcnow()}
+    result = await categories_col.insert_one(doc)
+    doc["id"] = str(result.inserted_id)
+    doc.pop("_id", None)
+    return doc
+
+@router.put("/categories/{category_id}")
+async def update_category(category_id: str, updates: dict, _: dict = Depends(admin_required)):
+    """Update a category by ID."""
+    try:
+        oid = ObjectId(category_id)
+    except Exception:
+        raise HTTPException(status_code=400, detail="Invalid category ID")
+
+    result = await categories_col.update_one({"_id": oid}, {"$set": updates})
+    if result.modified_count == 0:
+        raise HTTPException(status_code=404, detail="Category not found or no changes made")
+
+    updated = await categories_col.find_one({"_id": oid})
+    updated["id"] = str(updated.pop("_id"))
+    return updated
+
+@router.delete("/categories/{category_id}")
+async def delete_category(category_id: str, _: dict = Depends(admin_required)):
+    """Delete a category if it has no products."""
+    try:
+        oid = ObjectId(category_id)
+    except Exception:
+        raise HTTPException(status_code=400, detail="Invalid category ID")
+
+    prod = await products_col.find_one({"category_id": oid})
+    if prod:
+        raise HTTPException(status_code=400, detail="Category contains products")
+
+    result = await categories_col.delete_one({"_id": oid})
+    if result.deleted_count == 0:
+        raise HTTPException(status_code=404, detail="Category not found")
+
+    return {"message": "Category deleted successfully"}
 
 # ================= COMPANIES =================
 @router.get("/companies")
