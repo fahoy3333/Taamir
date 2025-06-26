@@ -169,20 +169,36 @@ export const AuthProvider = ({ children }) => {
     }
   };
 
+  const updateProfile = async (data) => {
+    try {
+      const updatedUser = await apiService.auth.updateProfile(data);
+      if (updatedUser) {
+        const newUser = updatedUser.user || updatedUser;
+        setUser(newUser);
+        await AsyncStorage.setItem("user", JSON.stringify(newUser));
+        return { success: true };
+      }
+      throw new Error("No user returned");
+    } catch (err) {
+      console.error("❌ Profile update error:", err.message);
+      Alert.alert("Erreur", "Échec de la mise à jour du profil");
+      return { success: false };
+    }
+  };
+
   const contextData = {
     authTokens,
     user,
     login,
     logout,
     register,
+    updateProfile,
     loading,
-    isAuthenticated: !!authTokens,
     isAuthenticated: !!authTokens,
     isAdmin: user?.role === "admin",
     isSubadmin: user?.role === "subadmin",
     isCompany: user?.role === "company",
     isPending: user?.status === "pending",
-  };
   };
 
   return (
