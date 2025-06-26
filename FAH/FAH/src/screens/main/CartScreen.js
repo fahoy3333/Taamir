@@ -9,8 +9,6 @@ import {
   SafeAreaView,
   ScrollView,
   Alert,
-  Platform,
-  Linking,
   TextInput,
 } from "react-native";
 import { Feather } from "@expo/vector-icons";
@@ -44,6 +42,7 @@ export default function CartScreen() {
       sum + Math.max(1, Number(item.quantity) || 0) * (Number(item.price) || 0),
     0
   );
+
 
   const handleSendToTaamir = async () => {
     if (!fullName.trim() || !phoneNumber.trim()) {
@@ -97,6 +96,33 @@ export default function CartScreen() {
       Alert.alert(t("error"), t("networkError"));
     }
   };
+
+  const handleSendToTaamir = () => {
+    if (!fullName.trim() || !phoneNumber.trim()) {
+      Alert.alert(
+        language === "ar" ? "خطأ" : "Erreur",
+        language === "ar"
+          ? "يرجى إدخال الاسم الكامل ورقم الهاتف"
+          : "Veuillez entrer votre nom complet et votre numéro de téléphone"
+      );
+      return;
+    }
+
+    if (cartItems.length === 0) {
+      Alert.alert(
+        language === "ar" ? "خطأ" : "Erreur",
+        language === "ar" ? "سلة التسوق فارغة" : "Votre panier est vide"
+      );
+      return;
+    }
+
+    navigation.navigate("Checkout", {
+      fullName,
+      phoneNumber,
+      cartItems,
+    });
+  };
+
 
   return (
     <SafeAreaView style={styles.container}>

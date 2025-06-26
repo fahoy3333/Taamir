@@ -84,6 +84,7 @@ const translations = {
     manageCategories: "إدارة الفئات",
     manageProducts: "إدارة المنتجات",
     sendToTaamir: "إرسال الطلب إلى تعمير",
+
     errorFetchingCategories: "خطأ في جلب الفئات",
     missingCompanyOrCategory: "الرجاء اختيار الشركة والفئة",
     fetchProductsError: "تعذر تحميل المنتجات. حاول مرة أخرى.",
@@ -196,6 +197,15 @@ const translations = {
     totalPrice: "ثمن المجموع",
     networkError: "مشكلة ف الشبكة",
     close: "سد",
+    paymentMethod: "طريقة الدفع",
+    cashOnDelivery: "الدفع عند التسليم",
+    paypal: "باي بال",
+    otherPayment: "طرق دفع أخرى",
+    deliveryTime: "موعد التسليم",
+    address: "العنوان",
+    continue: "متابعة",
+    confirmOrder: "تأكيد الطلب",
+    professionals: "المهنيون بالقرب منك",
   },
   fr: {
     appName: "Taamire",
@@ -273,6 +283,7 @@ const translations = {
     manageCategories: "Gérer les catégories",
     manageProducts: "Gérer les produits",
     sendToTaamir: "Envoyer la commande à TAAMIR",
+
     errorFetchingCategories: "Erreur lors du chargement des catégories",
     missingCompanyOrCategory: "Veuillez sélectionner l'entreprise et la catégorie",
     fetchProductsError: "Impossible de récupérer les produits. Veuillez réessayer.",
@@ -292,6 +303,17 @@ const translations = {
     totalPrice: "Prix total",
     networkError: "Erreur réseau",
     close: "Fermer",
+
+    paymentMethod: "Mode de paiement",
+    cashOnDelivery: "Paiement à la livraison",
+    paypal: "PayPal",
+    otherPayment: "Autres moyens de paiement",
+    deliveryTime: "Date de livraison",
+    address: "Adresse de livraison",
+    continue: "Continuer",
+    confirmOrder: "Confirmer la commande",
+    professionals: "Professionnels près de chez vous",
+
   },
 };
 
