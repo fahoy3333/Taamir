@@ -52,7 +52,7 @@ const roles = [
 export default function SignupScreen() {
   const navigation = useNavigation();
   const { t, language, changeLanguage } = useLanguage();
-  const isArabic = language === "ar";
+  const isArabic = language === "ar" || language === "ma";
 
   const [fullName, setFullName] = useState("");
   const [phoneNumber, setPhoneNumber] = useState("");
@@ -84,6 +84,12 @@ export default function SignupScreen() {
         name_ar: fullName,
         name_fr: fullName,
       };
+      if (role === "owner") {
+        data.company = "TACHRONE";
+      }
+      if (role === "company" && companyName) {
+        data.company_name = companyName;
+      }
 
       console.log("📤 Sending registration data:", data);
 

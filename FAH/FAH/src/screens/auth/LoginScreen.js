@@ -29,16 +29,11 @@ const LoginScreen = ({ route }) => {
   const [submitting, setSubmitting] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
 
-  const isRTL = language === "ar";
+  const isRTL = language === "ar" || language === "ma";
 
   const handleLogin = async () => {
     if (!phone || !password) {
-      Alert.alert(
-        language === "fr" ? "Champs requis" : "الحقول مطلوبة",
-        language === "fr"
-          ? "Veuillez entrer le numéro et le mot de passe."
-          : "يرجى إدخال رقم الهاتف وكلمة المرور."
-      );
+      Alert.alert(t("error"), t("fillAllFields"));
       return;
     }
 
@@ -57,22 +52,10 @@ const LoginScreen = ({ route }) => {
           navigation.reset({ index: 0, routes: [{ name: "MainTabs" }] });
         }
       } else {
-        Alert.alert(
-          language === "fr" ? "Erreur" : "خطأ",
-          response?.error ||
-            (language === "fr"
-              ? "Identifiants incorrects"
-              : "بيانات الدخول غير صحيحة")
-        );
+        Alert.alert(t("error"), response?.error || t("incorrectCredentials"));
       }
     } catch (error) {
-      Alert.alert(
-        language === "fr" ? "Erreur réseau" : "خطأ في الشبكة",
-        error?.message ||
-          (language === "fr"
-            ? "Une erreur est survenue."
-            : "حدث خطأ أثناء تسجيل الدخول.")
-      );
+      Alert.alert(t("error"), t("networkError"));
     } finally {
       setSubmitting(false);
     }
@@ -105,15 +88,11 @@ const LoginScreen = ({ route }) => {
             style={styles.logo}
           />
 
-          <Text style={styles.title}>
-            {language === "fr" ? "Se connecter" : "تسجيل الدخول"}
-          </Text>
+          <Text style={styles.title}>{t("login")}</Text>
 
           <TextInput
             style={[styles.input, { textAlign: isRTL ? "right" : "left" }]}
-            placeholder={
-              language === "fr" ? "Numéro de téléphone" : "رقم الهاتف"
-            }
+            placeholder={t("phoneNumber")}
             keyboardType="phone-pad"
             value={phone}
             onChangeText={setPhone}
@@ -125,7 +104,7 @@ const LoginScreen = ({ route }) => {
                 styles.passwordInput,
                 { textAlign: isRTL ? "right" : "left" },
               ]}
-              placeholder={language === "fr" ? "Mot de passe" : "كلمة المرور"}
+              placeholder={t("password")}
               secureTextEntry={!showPassword}
               value={password}
               onChangeText={setPassword}
@@ -147,18 +126,12 @@ const LoginScreen = ({ route }) => {
             {submitting ? (
               <ActivityIndicator color="#fff" />
             ) : (
-              <Text style={styles.buttonText}>
-                {language === "fr" ? "Connexion" : "تسجيل الدخول"}
-              </Text>
+              <Text style={styles.buttonText}>{t("login")}</Text>
             )}
           </TouchableOpacity>
 
           <TouchableOpacity onPress={() => navigation.navigate("Signup")}>
-            <Text style={styles.linkText}>
-              {language === "fr"
-                ? "Vous n'avez pas de compte ? Créer un compte"
-                : "ليس لديك حساب؟ إنشاء حساب"}
-            </Text>
+            <Text style={styles.linkText}>{t("dontHaveAccount")}</Text>
           </TouchableOpacity>
         </ScrollView>
       </TouchableWithoutFeedback>

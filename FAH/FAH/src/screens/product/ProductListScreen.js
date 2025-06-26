@@ -30,7 +30,7 @@ export default function ProductListScreen() {
   const [loading, setLoading] = useState(true);
   const { addToCart } = useCart();
   const { t, language } = useLanguage();
-  const isArabic = language === "ar";
+  const isArabic = language === "ar" || language === "ma";
 
   useEffect(() => {
     if (!company || !category) {
@@ -71,7 +71,7 @@ export default function ProductListScreen() {
     addToCart({
       productId: product.id,
       productName:
-        language === "ar"
+        language === "ar" || language === "ma"
           ? product.name_ar || product.name || ""
           : product.name_fr || product.name || "", // ✅ Use multilingual fields
       price: Number(product.price),
@@ -104,7 +104,7 @@ export default function ProductListScreen() {
         <ProductItem
           product={{
             ...item,
-            stock: language === "ar" ? "متوفر" : "Disponible", // ✅ Show stock in Arabic or French
+            stock: language === "ar" || language === "ma" ? "متوفر" : "Disponible", // ✅ Show stock in Arabic or French
           }}
           onAdd={(product, quantity, notes) =>
             handleAddToCart(product, quantity, notes)

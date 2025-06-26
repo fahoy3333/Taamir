@@ -14,11 +14,13 @@ import PendingApprovalScreen from "../screens/auth/PendingApprovalScreen";
 import HomeScreen from "../screens/main/HomeScreen";
 import ProfileScreen from "../screens/main/ProfileScreen";
 import CartScreen from "../screens/main/CartScreen"; // Import CartScreen
+import CheckoutScreen from "../screens/main/CheckoutScreen";
 import AdminDashboardScreen from "../screens/admin/AdminDashboardScreen";
 import AdminProductsScreen from "../screens/admin/products/AdminProductsScreen";
 import EditProductScreen from "../screens/admin/products/EditProductScreen";
 import CategoryScreen from "../screens/main/CategoryProductsScreen";
 import CompanyProductsScreen from "../screens/company/CompanyProductsScreen";
+import CompanyDashboardScreen from "../screens/company/CompanyDashboardScreen";
 import ProductListScreen from "../screens/product/ProductListScreen";
 import EditProfileScreen from "../screens/profile/EditProfileScreen";
 import UpdateProfileDetailScreen from "../screens/profile/UpdateProfileDetailScreen"; // Import UpdateProfileDetailScreen
@@ -88,6 +90,11 @@ export default function AppNavigator() {
         options={{ title: t("companies") }}
       />
       <Stack.Screen
+        name="CompanyDashboard"
+        component={CompanyDashboardScreen}
+        options={{ title: t("dashboard") }}
+      />
+      <Stack.Screen
         name="Products"
         component={ProductListScreen}
         options={{ title: t("products") }}
@@ -95,6 +102,11 @@ export default function AppNavigator() {
       <Stack.Screen
         name="CartScreen"
         component={CartScreen}
+        options={{ title: t("cart") }}
+      />
+      <Stack.Screen
+        name="Checkout"
+        component={CheckoutScreen}
         options={{ title: t("cart") }}
       />
       <Stack.Screen

@@ -175,5 +175,13 @@ def main():
     db.products.insert_many(products)
     print("✅ Produits mis à jour avec les nouveaux prix et stock disponible.")
 
+    # Technicians (plumbers and electricians with fake numbers)
+    technicians = [
+        {"_id": ObjectId(), "name": "Plombier Ahmed", "role": "plumber", "phone": "060000001"},
+        {"_id": ObjectId(), "name": "Électricien Samir", "role": "electrician", "phone": "060000002"},
+    ]
+    db.technicians.insert_many(technicians)
+    print("✅ Techniciens insérés.")
+
 if __name__ == "__main__":
     main()

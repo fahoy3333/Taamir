@@ -16,6 +16,7 @@ import { useRoute, useNavigation } from "@react-navigation/native";
 import { LinearGradient } from "expo-linear-gradient";
 import { Feather, MaterialCommunityIcons } from "@expo/vector-icons"; // ✅ Import vector icons
 import api from "../../services/api";
+import { useLanguage } from "../../context/LanguageContext";
 
 const { width } = Dimensions.get("window");
 const CARD_WIDTH = width - 40;
@@ -27,6 +28,7 @@ export default function CompanyProductsScreen() {
   const [companies, setCompanies] = useState([]);
   const [loading, setLoading] = useState(true);
   const [selectedCompanyId, setSelectedCompanyId] = useState(null); // Track selected company
+  const { t, language } = useLanguage();
 
   const getLogo = (name) => {
     const map = {
@@ -74,7 +76,7 @@ export default function CompanyProductsScreen() {
 
   useEffect(() => {
     if (!category) {
-      Alert.alert("Erreur", "Les données de la catégorie sont manquantes.");
+      Alert.alert(t("error"), t("missingCategoryData"));
       navigation.goBack();
       return;
     }
@@ -93,7 +95,7 @@ export default function CompanyProductsScreen() {
       }
     } catch (error) {
       console.error("❌ Error fetching companies:", error.message);
-      Alert.alert("Erreur", "Impossible de récupérer les entreprises.");
+      Alert.alert(t("error"), t("fetchCompaniesError"));
       setCompanies([]);
     } finally {
       setLoading(false);
@@ -102,7 +104,7 @@ export default function CompanyProductsScreen() {
 
   const handleCompanyPress = (company) => {
     if (!company?.id) {
-      Alert.alert("Erreur", "Les données de l'entreprise sont manquantes.");
+      Alert.alert(t("error"), t("missingNavigationData"));
       return;
     }
     setSelectedCompanyId(company.id); // Set the selected company ID
@@ -151,12 +153,12 @@ export default function CompanyProductsScreen() {
           ]}
         >
           <View style={styles.headerContent}>
-            <Text style={styles.headerTitle}>Entreprises</Text>
+            <Text style={styles.headerTitle}>{t("companies")}</Text>
           </View>
         </View>
         <View style={styles.loadingContainer}>
           <ActivityIndicator size="large" color="#A6522B" />
-          <Text style={styles.loadingText}>Chargement des entreprises...</Text>
+          <Text style={styles.loadingText}>{t("loadingCompanies")}</Text>
         </View>
       </SafeAreaView>
     );
@@ -192,7 +194,11 @@ export default function CompanyProductsScreen() {
             onPress={() => navigation.goBack()}
             style={styles.backButton}
           >
-            <Feather name="arrow-left" size={24} color="#8B4513" />
+            <Feather
+              name={language === "ar" || language === "ma" ? "arrow-right" : "arrow-left"}
+              size={24}
+              color="#8B4513"
+            />
           </TouchableOpacity>
           <Text style={styles.headerTitle}>Entreprises</Text>
         </View>
@@ -207,7 +213,7 @@ export default function CompanyProductsScreen() {
         showsVerticalScrollIndicator={false}
         ListEmptyComponent={() => (
           <View style={styles.emptyContainer}>
-            <Text style={styles.emptyText}>Aucune entreprise trouvée</Text>
+            <Text style={styles.emptyText}>{t("noCompaniesFound")}</Text>
           </View>
         )}
       />

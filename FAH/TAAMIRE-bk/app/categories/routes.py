@@ -1,5 +1,6 @@
 from fastapi import APIRouter, Depends, HTTPException
 from bson import ObjectId
+from datetime import datetime
 
 from app.database import categories_col, products_col, companies_col
 from app.models import CategoryCreate, CategoryUpdate, CategoryResponse
@@ -29,13 +30,18 @@ async def create_category(category: CategoryCreate, current_user: dict = Depends
     if current_user["role"] != "admin":
         raise HTTPException(status_code=403, detail="Only admin can create categories")
 
-    existing = await categories_col.find_one({"name": category.name})
+    existing = await categories_col.find_one({
+        "name_fr": category.name_fr,
+        "name_ar": category.name_ar,
+    })
     if existing:
         raise HTTPException(status_code=409, detail="Category already exists")
 
     doc = {
-        "name": category.name,
+        "name_fr": category.name_fr,
+        "name_ar": category.name_ar,
         "icon": category.icon,
+        "created_at": datetime.utcnow(),
     }
 
     result = await categories_col.insert_one(doc)
@@ -78,10 +84,15 @@ async def delete_category(category_id: str, current_user: dict = Depends(get_cur
     except Exception:
         raise HTTPException(status_code=400, detail="Invalid category ID")
 
-    await products_col.find_one({"category_id": oid})
+    # Prevent deleting a category that still has related records
+    product_exists = await products_col.find_one({"category_id": oid})
+    company_exists = await companies_col.find_one({"category_id": oid})
+    if product_exists or company_exists:
+        raise HTTPException(status_code=400, detail="Category has related products or companies")
     
     result = await categories_col.delete_one({"_id": oid})
     if result.deleted_count == 0:
         raise HTTPException(status_code=404, detail="Category not found")
 
     return {"message": "Category deleted successfully"}
+
