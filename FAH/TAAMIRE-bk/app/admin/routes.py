@@ -1,6 +1,7 @@
 from fastapi import APIRouter, HTTPException, Depends
 from bson import ObjectId
 from datetime import datetime
+import logging
 import subprocess
 from passlib.context import CryptContext
 from app.database import users_col, companies_col, categories_col, products_col, db
@@ -9,6 +10,7 @@ from app.models import (
     ProductCreate, ProductUpdate,
     CategoryCreate, CategoryUpdate,
     CompanyCreate, CompanyUpdate,
+    UserStatus,
 )
 from app.deps import admin_required
 from app.utils.security import get_password_hash
@@ -16,6 +18,7 @@ from app.utils.security import get_password_hash
 router = APIRouter(tags=["Admin"])
 
 pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
+logger = logging.getLogger(__name__)
 
 # ================= SERIALIZE OBJECTID =================
 def serialize_objectid(document):
@@ -258,3 +261,4 @@ async def delete_all_data():
         return {"message": "Toutes les données ont été supprimées avec succès."}
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"Erreur lors de la suppression des données : {str(e)}")
+
