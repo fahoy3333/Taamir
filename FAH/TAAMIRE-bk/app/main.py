@@ -11,6 +11,7 @@ from app.categories.routes import router as categories_router  # ✅ Import the 
 from app.companies.routes import public_router as public_companies_router  # ✅ Public companies route
 from app.companies.routes import admin_router as admin_companies_router  # ✅ Admin companies route
 from app.users.routes import users_router  # ✅ Import the users router
+from app.technicians.routes import router as technicians_router
 from app.orders.routes import router as orders_router  # Import the orders router
 
 # Database
@@ -77,6 +78,10 @@ logger.info("✅ Users router loaded at /admin/users")
 # ✅ Include the orders router
 app.include_router(orders_router, prefix="/admin/orders", tags=["Orders"])
 logger.info("✅ Orders router loaded at /admin/orders")
+
+# Technicians
+app.include_router(technicians_router, prefix="/technicians", tags=["Technicians"])
+logger.info("✅ Technicians router loaded at /technicians")
 
 # MongoDB connection check
 @app.on_event("startup")

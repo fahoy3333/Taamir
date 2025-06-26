@@ -79,10 +79,17 @@ const translations = {
     retry: "إعادة المحاولة",
     loading: "جاري التحميل...",
     adminDashboard: "لوحة تحكم المسؤول",
+    dashboard: "لوحة التحكم",
     users: "المستخدمين",
     approveUsers: "الموافقة على المستخدمين",
     manageCategories: "إدارة الفئات",
     manageProducts: "إدارة المنتجات",
+
+    technicians: "الفنيين",
+    sendToTaamir: "إرسال الطلب إلى تعمير",
+  },
+  fr: {
+
     sendToTaamir: "إرسال الطلب إلى تعمير",
 
     errorFetchingCategories: "خطأ في جلب الفئات",
@@ -197,6 +204,7 @@ const translations = {
     totalPrice: "ثمن المجموع",
     networkError: "مشكلة ف الشبكة",
     close: "سد",
+
     paymentMethod: "طريقة الدفع",
     cashOnDelivery: "الدفع عند التسليم",
     paypal: "باي بال",
@@ -208,6 +216,8 @@ const translations = {
     professionals: "المهنيون بالقرب منك",
   },
   fr: {
+
+
     appName: "Taamire",
     welcome:
       "Le plus grand marché en ligne pour les matériaux de construction au Maroc",
@@ -278,12 +288,18 @@ const translations = {
     retry: "Réessayer",
     loading: "Chargement...",
     adminDashboard: "Tableau de bord administrateur",
+    dashboard: "Tableau de bord",
     users: "Utilisateurs",
     approveUsers: "Approuver les utilisateurs",
     manageCategories: "Gérer les catégories",
     manageProducts: "Gérer les produits",
-    sendToTaamir: "Envoyer la commande à TAAMIR",
 
+    technicians: "Techniciens",
+    sendToTaamir: "Envoyer la commande à TAAMIR",
+  },
+};
+
+    sendToTaamir: "Envoyer la commande à TAAMIR",
     errorFetchingCategories: "Erreur lors du chargement des catégories",
     missingCompanyOrCategory: "Veuillez sélectionner l'entreprise et la catégorie",
     fetchProductsError: "Impossible de récupérer les produits. Veuillez réessayer.",
@@ -303,7 +319,6 @@ const translations = {
     totalPrice: "Prix total",
     networkError: "Erreur réseau",
     close: "Fermer",
-
     paymentMethod: "Mode de paiement",
     cashOnDelivery: "Paiement à la livraison",
     paypal: "PayPal",
@@ -313,6 +328,9 @@ const translations = {
     continue: "Continuer",
     confirmOrder: "Confirmer la commande",
     professionals: "Professionnels près de chez vous",
+  },
+};
+
 
   },
 };

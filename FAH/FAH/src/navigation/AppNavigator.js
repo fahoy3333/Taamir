@@ -20,6 +20,7 @@ import AdminProductsScreen from "../screens/admin/products/AdminProductsScreen";
 import EditProductScreen from "../screens/admin/products/EditProductScreen";
 import CategoryScreen from "../screens/main/CategoryProductsScreen";
 import CompanyProductsScreen from "../screens/company/CompanyProductsScreen";
+import CompanyDashboardScreen from "../screens/company/CompanyDashboardScreen";
 import ProductListScreen from "../screens/product/ProductListScreen";
 import EditProfileScreen from "../screens/profile/EditProfileScreen";
 import UpdateProfileDetailScreen from "../screens/profile/UpdateProfileDetailScreen"; // Import UpdateProfileDetailScreen
@@ -87,6 +88,11 @@ export default function AppNavigator() {
         name="Companies"
         component={CompanyProductsScreen}
         options={{ title: t("companies") }}
+      />
+      <Stack.Screen
+        name="CompanyDashboard"
+        component={CompanyDashboardScreen}
+        options={{ title: t("dashboard") }}
       />
       <Stack.Screen
         name="Products"
