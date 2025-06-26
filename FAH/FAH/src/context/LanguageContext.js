@@ -238,6 +238,14 @@ const translations = {
     continue: "متابعة",
     confirmOrder: "تأكيد الطلب",
     professionals: "المهنيون بالقرب منك",
+    recommendations: "التوصيات",
+    propertyType: "نوع السكن",
+    apartment: "شقة",
+    house: "منزل",
+    getRecommendations: "احصل على التوصيات",
+    recommendedProducts: "منتجات مقترحة",
+    recommendedCompanies: "شركات مقترحة",
+    recommendedTechnicians: "فنيون مقترحون",
   },
   fr: {
 
@@ -369,6 +377,14 @@ const translations = {
     continue: "Continuer",
     confirmOrder: "Confirmer la commande",
     professionals: "Professionnels près de chez vous",
+    recommendations: "Recommandations",
+    propertyType: "Type de logement",
+    apartment: "Appartement",
+    house: "Maison",
+    getRecommendations: "Obtenir des recommandations",
+    recommendedProducts: "Produits suggérés",
+    recommendedCompanies: "Entreprises suggérées",
+    recommendedTechnicians: "Techniciens suggérés",
   },
 };
 

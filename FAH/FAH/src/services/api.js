@@ -416,6 +416,18 @@ const api = {
       }
     },
   },
+
+  recommendations: {
+    get: async (data) => {
+      try {
+        const response = await apiClient.post("/recommendations", data);
+        return response;
+      } catch (error) {
+        console.error("❌ Failed to fetch recommendations:", error.message);
+        throw error;
+      }
+    },
+  },
 };
 
 api.companies = {
