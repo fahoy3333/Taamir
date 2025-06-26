@@ -394,6 +394,18 @@ const api = {
       }
     },
   },
+
+  technicians: {
+    list: async () => {
+      try {
+        const response = await apiClient.get("/technicians");
+        return response;
+      } catch (error) {
+        console.error("❌ Failed to fetch technicians:", error.message);
+        return [];
+      }
+    },
+  },
 };
 
 api.companies = {

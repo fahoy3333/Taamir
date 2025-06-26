@@ -84,6 +84,12 @@ export default function SignupScreen() {
         name_ar: fullName,
         name_fr: fullName,
       };
+      if (role === "owner") {
+        data.company = "TACHRONE";
+      }
+      if (role === "company" && companyName) {
+        data.company_name = companyName;
+      }
 
       console.log("📤 Sending registration data:", data);
 
