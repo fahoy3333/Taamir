@@ -2,15 +2,18 @@ import React from "react";
 import { createBottomTabNavigator } from "@react-navigation/bottom-tabs";
 import { Feather } from "@expo/vector-icons";
 import { useLanguage } from "../context/LanguageContext"; // ✅ Import the language context
+import { useAuth } from "../context/AuthContext";
 
 // Screens
 import HomeScreen from "../screens/main/HomeScreen";
 import DevisScreen from "../screens/main/CartScreen";
+import CompanyDashboardScreen from "../screens/company/CompanyDashboardScreen";
 
 const Tab = createBottomTabNavigator();
 
 export default function BottomTabs() {
   const { language } = useLanguage(); // ✅ Use the selected language
+  const { isCompany } = useAuth();
 
   return (
     <Tab.Navigator
@@ -23,18 +26,26 @@ export default function BottomTabs() {
           let iconName;
           if (route.name === "Home") iconName = "home";
           else if (route.name === "Devis") iconName = "file-text";
+          else if (route.name === "Dashboard") iconName = "grid";
           return <Feather name={iconName} size={size} color={color} />;
         },
       })}
     >
       <Tab.Screen
-        name={language === "ar" ? "الرئيسية" : "Home"} // ✅ Dynamic name
+        name={language === "ar" ? "الرئيسية" : "Home"}
         component={HomeScreen}
       />
       <Tab.Screen
-        name={language === "ar" ? "العروض" : "Devis"} // ✅ Dynamic name
+        name={language === "ar" ? "العروض" : "Devis"}
         component={DevisScreen}
       />
+      {isCompany && (
+        <Tab.Screen
+          name="Dashboard"
+          component={CompanyDashboardScreen}
+          options={{ title: language === "ar" ? "لوحة التحكم" : "Dashboard" }}
+        />
+      )}
     </Tab.Navigator>
   );
 }
