@@ -120,6 +120,16 @@ const api = {
         throw error;
       }
     },
+    resetPassword: async (data) => {
+      try {
+        const response = await apiClient.post("/auth/reset-password", data);
+        console.log("✅ Password reset:", response);
+        return response;
+      } catch (error) {
+        console.error("❌ Error resetting password:", error.message);
+        throw error;
+      }
+    },
   },
 
   admin: {

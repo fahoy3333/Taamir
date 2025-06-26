@@ -10,6 +10,7 @@ import { useLanguage } from "../context/LanguageContext"; // Import language con
 import WelcomeScreen from "../screens/auth/WelcomeScreen";
 import LoginScreen from "../screens/auth/LoginScreen";
 import SignupScreen from "../screens/auth/SignupScreen";
+import ForgotPasswordScreen from "../screens/auth/ForgotPasswordScreen";
 import PendingApprovalScreen from "../screens/auth/PendingApprovalScreen";
 import HomeScreen from "../screens/main/HomeScreen";
 import ProfileScreen from "../screens/main/ProfileScreen";
@@ -75,6 +76,7 @@ export default function AppNavigator() {
       <Stack.Screen name="Welcome" component={WelcomeScreen} />
       <Stack.Screen name="Login" component={LoginScreen} />
       <Stack.Screen name="Signup" component={SignupScreen} />
+      <Stack.Screen name="ForgotPassword" component={ForgotPasswordScreen} />
       <Stack.Screen name="PendingApproval" component={PendingApprovalScreen} />
 
       {/* Main Screens for authenticated users */}

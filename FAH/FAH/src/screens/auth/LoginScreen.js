@@ -130,6 +130,10 @@ const LoginScreen = ({ route }) => {
             )}
           </TouchableOpacity>
 
+          <TouchableOpacity onPress={() => navigation.navigate("ForgotPassword")}>
+            <Text style={styles.linkText}>{t("forgotPassword")}</Text>
+          </TouchableOpacity>
+
           <TouchableOpacity onPress={() => navigation.navigate("Signup")}>
             <Text style={styles.linkText}>{t("dontHaveAccount")}</Text>
           </TouchableOpacity>
