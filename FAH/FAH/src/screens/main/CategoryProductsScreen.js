@@ -13,6 +13,7 @@ import {
 import { useRoute } from "@react-navigation/native";
 import { useCart } from "../../context/CartContext";
 import api from "../../services/api";
+import { useLanguage } from "../../context/LanguageContext";
 
 export default function CategoryProductsScreen() {
   const [products, setProducts] = useState([]);
@@ -20,6 +21,7 @@ export default function CategoryProductsScreen() {
   const { addToCart } = useCart();
   const route = useRoute();
   const { categoryId } = route.params;
+  const { t } = useLanguage();
 
   useEffect(() => {
     const fetchProducts = async () => {
@@ -28,10 +30,7 @@ export default function CategoryProductsScreen() {
         setProducts(response || []);
       } catch (error) {
         console.error("❌ Failed to fetch products:", error);
-        Alert.alert(
-          "Erreur",
-          "Impossible de charger les produits. Veuillez réessayer plus tard."
-        );
+        Alert.alert(t("error"), t("fetchProductsError"));
       } finally {
         setLoading(false);
       }
@@ -42,14 +41,14 @@ export default function CategoryProductsScreen() {
 
   const handleAddToCart = (product) => {
     addToCart({ ...product, categoryId });
-    Alert.alert("Succès", "Produit ajouté au panier.");
+    Alert.alert(t("added"), t("productAdded"));
   };
 
   if (loading) {
     return (
       <SafeAreaView style={styles.container}>
         <ActivityIndicator size="large" color="#8B4513" />
-        <Text style={styles.loadingText}>Chargement des produits...</Text>
+        <Text style={styles.loadingText}>{t("loadingProducts")}</Text>
       </SafeAreaView>
     );
   }
@@ -66,7 +65,7 @@ export default function CategoryProductsScreen() {
               style={styles.addButton}
               onPress={() => handleAddToCart(item)}
             >
-              <Text style={styles.addButtonText}>Ajouter au panier</Text>
+              <Text style={styles.addButtonText}>{t("addToCart")}</Text>
             </TouchableOpacity>
           </View>
         )}
