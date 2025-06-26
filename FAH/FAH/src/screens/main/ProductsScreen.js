@@ -16,6 +16,7 @@ import api from "../../services/api";
 import Header from "../../components/ui/Header";
 import BottomNavigation from "../../components/BottomNavigation";
 import ProductItem from "../../components/product/ProductItem";
+import { useLanguage } from "../../context/LanguageContext";
 
 export default function ProductsScreen() {
   const [products, setProducts] = useState([]);
@@ -24,6 +25,7 @@ export default function ProductsScreen() {
   const navigation = useNavigation();
   const route = useRoute();
   const { companyId, categoryId } = route.params;
+  const { t } = useLanguage();
 
   useEffect(() => {
     const fetchProducts = async () => {
@@ -32,10 +34,7 @@ export default function ProductsScreen() {
         setProducts(response || []);
       } catch (error) {
         console.error("❌ Failed to fetch products:", error);
-        Alert.alert(
-          "Erreur",
-          "Impossible de charger les produits. Veuillez réessayer plus tard."
-        );
+        Alert.alert(t("error"), t("fetchProductsError"));
       } finally {
         setLoading(false);
       }
@@ -49,17 +48,17 @@ export default function ProductsScreen() {
       company: companyId,
       categoryId,
     });
-    Alert.alert("Ajouté", "Produit ajouté au panier.");
+    Alert.alert(t("added"), t("productAdded"));
   };
 
   return (
     <SafeAreaView style={styles.container}>
-      <Header title="Produits" showBackButton />
+      <Header title={t("products")} showBackButton />
 
       {loading ? (
         <View style={styles.loadingContainer}>
           <ActivityIndicator size="large" color="#8B4513" />
-          <Text style={styles.loadingText}>Chargement des produits...</Text>
+          <Text style={styles.loadingText}>{t("loadingProducts")}</Text>
         </View>
       ) : (
         <FlatList
@@ -78,7 +77,7 @@ export default function ProductsScreen() {
             />
           )}
           ListEmptyComponent={() => (
-            <Text style={styles.emptyText}>Aucun produit trouvé</Text>
+            <Text style={styles.emptyText}>{t("noProductsFound")}</Text>
           )}
         />
       )}

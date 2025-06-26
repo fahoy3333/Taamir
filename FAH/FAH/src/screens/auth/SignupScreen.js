@@ -52,7 +52,7 @@ const roles = [
 export default function SignupScreen() {
   const navigation = useNavigation();
   const { t, language, changeLanguage } = useLanguage();
-  const isArabic = language === "ar";
+  const isArabic = language === "ar" || language === "ma";
 
   const [fullName, setFullName] = useState("");
   const [phoneNumber, setPhoneNumber] = useState("");

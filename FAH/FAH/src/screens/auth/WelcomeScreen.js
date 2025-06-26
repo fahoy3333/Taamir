@@ -74,6 +74,23 @@ export default function WelcomeScreen() {
                 العربية
               </Text>
             </TouchableOpacity>
+
+            <TouchableOpacity
+              style={[
+                styles.languageButton,
+                language === "ma" && styles.activeLanguage,
+              ]}
+              onPress={() => changeLanguage("ma")}
+            >
+              <Text
+                style={[
+                  styles.languageText,
+                  language === "ma" && styles.activeLanguageText,
+                ]}
+              >
+                الدارجة
+              </Text>
+            </TouchableOpacity>
           </View>
 
           {/* 🏗️ Logo + Tagline */}

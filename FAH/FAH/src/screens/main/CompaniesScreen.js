@@ -15,12 +15,14 @@ import api from "../../services/api";
 import Header from "../../components/ui/Header";
 import CompanyCard from "../../components/company/CompanyCard";
 import BottomNavigation from "../../components/BottomNavigation";
+import { useLanguage } from "../../context/LanguageContext";
 
 export default function CompaniesScreen() {
   const [companies, setCompanies] = useState([]);
   const [loading, setLoading] = useState(true);
   const navigation = useNavigation();
   const route = useRoute();
+  const { t } = useLanguage();
 
   useEffect(() => {
     const fetchCompanies = async () => {
@@ -30,10 +32,7 @@ export default function CompaniesScreen() {
         setCompanies(response || []);
       } catch (error) {
         console.error("❌ Failed to fetch companies:", error.message);
-        Alert.alert(
-          "Erreur",
-          "Impossible de charger les entreprises. Veuillez réessayer plus tard."
-        );
+        Alert.alert(t("error"), t("fetchCompaniesError"));
       } finally {
         setLoading(false);
       }
@@ -44,7 +43,7 @@ export default function CompaniesScreen() {
 
   const handleCompanyPress = (company) => {
     if (!company?.id || !route.params?.categoryId) {
-      Alert.alert("Erreur", "Informations manquantes pour naviguer.");
+      Alert.alert(t("error"), t("missingNavigationData"));
       return;
     }
 
@@ -56,12 +55,12 @@ export default function CompaniesScreen() {
 
   return (
     <SafeAreaView style={styles.container}>
-      <Header title="Entreprises" showBackButton />
+      <Header title={t("companies")} showBackButton />
 
       {loading ? (
         <View style={styles.loadingContainer}>
           <ActivityIndicator size="large" color="#8B4513" />
-          <Text style={styles.loadingText}>Chargement des entreprises...</Text>
+          <Text style={styles.loadingText}>{t("loadingCompanies")}</Text>
         </View>
       ) : (
         <FlatList
@@ -76,7 +75,7 @@ export default function CompaniesScreen() {
           )}
           ListEmptyComponent={() => (
             <View style={styles.emptyContainer}>
-              <Text style={styles.emptyText}>Aucune entreprise trouvée</Text>
+              <Text style={styles.emptyText}>{t("noCompaniesFound")}</Text>
             </View>
           )}
         />

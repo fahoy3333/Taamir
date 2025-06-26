@@ -30,7 +30,7 @@ export default function CategoryScreen() {
   const [error, setError] = useState(null);
 
   // Determine if RTL layout should be used
-  const isRTL = language === "ar";
+  const isRTL = language === "ar" || language === "ma";
   const flexDirection = isRTL ? "row-reverse" : "row";
 
   useEffect(() => {
