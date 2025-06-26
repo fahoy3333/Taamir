@@ -19,7 +19,7 @@ import { useState } from "react";
 
 export default function CartScreen() {
   const navigation = useNavigation();
-  const { language } = useLanguage();
+  const { language, t } = useLanguage();
   const { cartItems, clearCart } = useCart();
 
   const [fullName, setFullName] = useState("");
@@ -42,6 +42,60 @@ export default function CartScreen() {
       sum + Math.max(1, Number(item.quantity) || 0) * (Number(item.price) || 0),
     0
   );
+
+
+  const handleSendToTaamir = async () => {
+    if (!fullName.trim() || !phoneNumber.trim()) {
+      Alert.alert(t("error"), t("fillAllFields"));
+      return;
+    }
+
+    if (cartItems.length === 0) {
+      Alert.alert(t("error"), t("cartEmpty"));
+      return;
+    }
+
+    let message =
+      (language === "ar" || language === "ma")
+        ? `*طلبية من ${fullName}*\n\n`
+        : `*Commande de ${fullName}*\n\n`;
+
+    message +=
+      (language === "ar" || language === "ma")
+        ? `*تفاصيل المستخدم:*\n- الاسم: ${fullName}\n- الهاتف: ${phoneNumber}\n\n`
+        : `*Détails de l'utilisateur:*\n- Nom: ${fullName}\n- Téléphone: ${phoneNumber}\n\n`;
+
+    Object.entries(groupedItems).forEach(([groupKey, items]) => {
+      const [company] = groupKey.split("-");
+      message += `*${company}*\n`;
+      items.forEach((item) => {
+        message += `- ${item.productName}: ${
+          item.quantity
+        } x ${item.price.toFixed(2)} MAD\n`;
+      });
+      message += "\n";
+    });
+
+    message +=
+      (language === "ar" || language === "ma")
+        ? `*إجمالي الكمية*: ${totalQuantity}\n*إجمالي السعر*: ${totalPrice.toFixed(
+            2
+          )} MAD\n`
+        : `*Quantité totale*: ${totalQuantity}\n*Prix total*: ${totalPrice.toFixed(
+            2
+          )} MAD\n`;
+
+    const whatsappUrl = `https://wa.me/+212777442901?text=${encodeURIComponent(
+      message
+    )}`;
+
+    try {
+      await Linking.openURL(whatsappUrl);
+    } catch (error) {
+      console.warn("⚠️ Suppressed error opening WhatsApp:", error.message);
+      Alert.alert(t("error"), t("networkError"));
+    }
+  };
 
   const handleSendToTaamir = () => {
     if (!fullName.trim() || !phoneNumber.trim()) {
@@ -69,6 +123,7 @@ export default function CartScreen() {
     });
   };
 
+
   return (
     <SafeAreaView style={styles.container}>
       <View style={styles.header}>
@@ -76,15 +131,13 @@ export default function CartScreen() {
           style={styles.backButton}
           onPress={() => navigation.goBack()}
         >
-          <Feather
-            name={language === "ar" ? "arrow-right" : "arrow-left"}
-            size={24}
-            color="#8B4513"
-          />
+        <Feather
+          name={language === "ar" || language === "ma" ? "arrow-right" : "arrow-left"}
+          size={24}
+          color="#8B4513"
+        />
         </TouchableOpacity>
-        <Text style={styles.headerTitle}>
-          {language === "ar" ? "السلة" : "Panier"}
-        </Text>
+        <Text style={styles.headerTitle}>{t("cart")}</Text>
         {cartItems.length > 0 && (
           <TouchableOpacity style={styles.clearButton} onPress={clearCart}>
             <Feather name="trash-2" size={20} color="#FF3B30" />
@@ -95,9 +148,7 @@ export default function CartScreen() {
       {cartItems.length === 0 ? (
         <View style={styles.emptyContainer}>
           <Feather name="shopping-cart" size={64} color="#ccc" />
-          <Text style={styles.emptyText}>
-            {language === "ar" ? "سلة التسوق فارغة" : "Votre panier est vide"}
-          </Text>
+          <Text style={styles.emptyText}>{t("cartEmpty")}</Text>
         </View>
       ) : (
         <ScrollView style={styles.scrollContainer}>
@@ -111,11 +162,11 @@ export default function CartScreen() {
                     <View style={styles.cartItemDetails}>
                       <Text style={styles.itemName}>{item.productName}</Text>
                       <Text style={styles.itemPrice}>
-                        {language === "ar" ? "السعر" : "Prix"}:{" "}
+                        {(language === "ar" || language === "ma") ? "السعر" : "Prix"}:{" "}
                         {Number(item.price).toFixed(2)} MAD
                       </Text>
                       <Text style={styles.itemQuantity}>
-                        {language === "ar" ? "الكمية" : "Quantité"}:{" "}
+                        {(language === "ar" || language === "ma") ? "الكمية" : "Quantité"}:{" "}
                         {Number(item.quantity)}
                       </Text>
                     </View>
@@ -127,29 +178,17 @@ export default function CartScreen() {
 
           {/* User Input Section */}
           <View style={styles.inputSection}>
-            <Text style={styles.inputLabel}>
-              {language === "ar" ? "الاسم الكامل" : "Nom complet"}
-            </Text>
+            <Text style={styles.inputLabel}>{t("fullName")}</Text>
             <TextInput
               style={styles.input}
-              placeholder={
-                language === "ar"
-                  ? "أدخل اسمك الكامل"
-                  : "Entrez votre nom complet"
-              }
+              placeholder={t("enterFullName")}
               value={fullName}
               onChangeText={setFullName}
             />
-            <Text style={styles.inputLabel}>
-              {language === "ar" ? "رقم الهاتف" : "Numéro de téléphone"}
-            </Text>
+            <Text style={styles.inputLabel}>{t("phoneNumber")}</Text>
             <TextInput
               style={styles.input}
-              placeholder={
-                language === "ar"
-                  ? "أدخل رقم هاتفك"
-                  : "Entrez votre numéro de téléphone"
-              }
+              placeholder={t("enterPhoneNumber")}
               keyboardType="phone-pad"
               value={phoneNumber}
               onChangeText={setPhoneNumber}
@@ -160,12 +199,10 @@ export default function CartScreen() {
 
       <View style={styles.summaryContainer}>
         <Text style={styles.summaryText}>
-          {language === "ar" ? "إجمالي الكمية" : "Quantité totale"}:{" "}
-          {totalQuantity}
+          {t("totalQuantity")}: {totalQuantity}
         </Text>
         <Text style={styles.summaryText}>
-          {language === "ar" ? "إجمالي السعر" : "Prix total"}:{" "}
-          {totalPrice.toFixed(2)} MAD
+          {t("totalPrice")}: {totalPrice.toFixed(2)} MAD
         </Text>
       </View>
 
@@ -174,9 +211,7 @@ export default function CartScreen() {
         onPress={handleSendToTaamir}
       >
         <Feather name="send" size={20} color="#fff" />
-        <Text style={styles.buttonText}>
-          {language === "ar" ? "إرسال إلى تعمير" : "Envoyer à Taamire"}
-        </Text>
+        <Text style={styles.buttonText}>{t("sendToTaamir")}</Text>
       </TouchableOpacity>
     </SafeAreaView>
   );

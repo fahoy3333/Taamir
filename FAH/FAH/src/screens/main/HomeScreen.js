@@ -24,7 +24,7 @@ import api from "../../services/api";
 export default function HomeScreen() {
   const { searchQuery, setSearchQuery } = useFilter();
   const { isAuthenticated } = useAuth();
-  const { language } = useLanguage();
+  const { language, t } = useLanguage();
   const [categories, setCategories] = useState([]);
   const [filteredCategories, setFilteredCategories] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -39,12 +39,7 @@ export default function HomeScreen() {
         setFilteredCategories(response || []);
       } catch (error) {
         console.error("❌ Failed to fetch categories:", error);
-        Alert.alert(
-          language === "ar" ? "خطأ" : "Erreur",
-          language === "ar"
-            ? "تعذر تحميل الفئات. حاول مرة أخرى لاحقًا."
-            : "Impossible de charger les catégories. Veuillez réessayer plus tard."
-        );
+        Alert.alert(t("error"), t("errorFetchingCategories"));
       } finally {
         setLoading(false);
       }
@@ -57,7 +52,7 @@ export default function HomeScreen() {
   useEffect(() => {
     if (searchQuery) {
       const filtered = categories.filter((category) => {
-        const name = language === "ar" ? category.name_ar : category.name_fr;
+        const name = language === "ar" || language === "ma" ? category.name_ar : category.name_fr;
         return name.toLowerCase().includes(searchQuery.toLowerCase());
       });
       setFilteredCategories(filtered);
@@ -67,7 +62,7 @@ export default function HomeScreen() {
   }, [searchQuery, categories, language]);
 
   useEffect(() => {
-    if (language === "ar") {
+    if (language === "ar" || language === "ma") {
       I18nManager.forceRTL(true);
     } else {
       I18nManager.forceRTL(false);
@@ -76,12 +71,7 @@ export default function HomeScreen() {
 
   const handleCategoryPress = (category) => {
     if (!category || !category.id) {
-      Alert.alert(
-        language === "ar" ? "خطأ" : "Erreur",
-        language === "ar"
-          ? "بيانات الفئة مفقودة."
-          : "Les données de la catégorie sont manquantes."
-      );
+      Alert.alert(t("error"), t("missingNavigationData"));
       return;
     }
     navigation.navigate("Companies", { category });
@@ -89,7 +79,7 @@ export default function HomeScreen() {
 
   const renderCategoryRow = ({ item }) => {
     const imagePath = getCategoryImage(item.icon);
-    const displayName = language === "ar" ? item.name_ar : item.name_fr;
+    const displayName = language === "ar" || language === "ma" ? item.name_ar : item.name_fr;
 
     return (
       <TouchableOpacity
@@ -126,11 +116,7 @@ export default function HomeScreen() {
         <Header />
         <View style={styles.loadingContainer}>
           <ActivityIndicator size="large" color="#8B4513" />
-          <Text style={styles.loadingText}>
-            {language === "ar"
-              ? "جارٍ تحميل الفئات..."
-              : "Chargement des catégories..."}
-          </Text>
+          <Text style={styles.loadingText}>{t("loading")}</Text>
         </View>
       </SafeAreaView>
     );
@@ -142,11 +128,7 @@ export default function HomeScreen() {
       <SearchBar
         value={searchQuery}
         onChangeText={setSearchQuery}
-        placeholder={
-          language === "ar"
-            ? "ابحث عن الفئات..."
-            : "Rechercher des catégories..."
-        }
+        placeholder={language === "ar" || language === "ma" ? "ابحث عن الفئات..." : "Rechercher des catégories..."}
       />
       <FlatList
         data={filteredCategories}
@@ -159,7 +141,7 @@ export default function HomeScreen() {
         ListEmptyComponent={() => (
           <View style={styles.emptyContainer}>
             <Text style={styles.emptyText}>
-              {language === "ar" ? "لا توجد فئات" : "Aucune catégorie trouvée"}
+              {language === "ar" || language === "ma" ? "لا توجد فئات" : "Aucune catégorie trouvée"}
             </Text>
           </View>
         )}
