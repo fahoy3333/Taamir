@@ -10,13 +10,14 @@ import {
 } from "react-native";
 import { useNavigation, useRoute } from "@react-navigation/native";
 import { useLanguage } from "../../context/LanguageContext";
-import api from "../../services/api";
+import { useAuth } from "../../context/AuthContext";
 
 export default function UpdateProfileDetailScreen() {
   const navigation = useNavigation();
   const route = useRoute();
   const { type } = route.params || {};
   const { language } = useLanguage();
+  const { updateProfile } = useAuth();
   const isArabic = language === "ar";
 
   const [value, setValue] = useState("");
@@ -39,7 +40,7 @@ export default function UpdateProfileDetailScreen() {
       if (type === "phoneNumber") updateData.phoneNumber = value;
       if (type === "password") updateData.password = value;
 
-      await api.auth.updateProfile(updateData);
+      await updateProfile(updateData);
 
       Alert.alert(
         isArabic ? "نجاح" : "Succès",
