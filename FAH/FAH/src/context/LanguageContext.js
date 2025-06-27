@@ -339,15 +339,9 @@ const translations = {
     addClient: "Ajouter un client",
     clientName: "Nom du client",
     payViaWhatsapp: "Payer via WhatsApp",
-  },
-};
-
     manageProducts: "Gérer les produits",
-
     technicians: "Techniciens",
     sendToTaamir: "Envoyer la commande à TAAMIR",
-  },
-};
     sendToTaamir: "Envoyer la commande à TAAMIR",
     errorFetchingCategories: "Erreur lors du chargement des catégories",
     missingCompanyOrCategory: "Veuillez sélectionner l'entreprise et la catégorie",
@@ -385,10 +379,6 @@ const translations = {
     recommendedProducts: "Produits suggérés",
     recommendedCompanies: "Entreprises suggérées",
     recommendedTechnicians: "Techniciens suggérés",
-  },
-};
-
-
   },
 };
 

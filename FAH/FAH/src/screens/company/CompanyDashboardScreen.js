@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import {
   SafeAreaView,
   View,
@@ -9,17 +9,39 @@ import {
   StyleSheet,
   Linking,
   ScrollView,
+  ActivityIndicator,
 } from "react-native";
 import { Feather } from "@expo/vector-icons";
 import { useLanguage } from "../../context/LanguageContext";
+import api from "../../services/api";
 
 export default function CompanyDashboardScreen() {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
+  const isArabic = language === "ar";
+
   const [projects, setProjects] = useState([]);
   const [projectName, setProjectName] = useState("");
   const [projectProgress, setProjectProgress] = useState("");
+
   const [clients, setClients] = useState([]);
   const [clientName, setClientName] = useState("");
+
+  const [orders, setOrders] = useState([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const fetchOrders = async () => {
+      try {
+        const data = await api.orders.getAll();
+        setOrders(Array.isArray(data) ? data : data?.orders || []);
+      } catch (error) {
+        console.error("Error fetching orders", error.message);
+      } finally {
+        setLoading(false);
+      }
+    };
+    fetchOrders();
+  }, []);
 
   const addProject = () => {
     if (!projectName.trim()) return;
@@ -35,14 +57,24 @@ export default function CompanyDashboardScreen() {
   };
 
   const openWhatsApp = () => {
-    Linking.openURL("https://wa.me/+212723073617");
+    Linking.openURL("https://wa.me/212723073617");
   };
+
+  const renderOrder = ({ item }) => (
+    <View style={styles.orderCard}>
+      <Text style={styles.orderTitle}>{isArabic ? "طلب" : "Order"} #{item.id}</Text>
+      <Text style={styles.orderStatus}>
+        {isArabic ? "الحالة" : "Status"}: {item.status}
+      </Text>
+    </View>
+  );
 
   return (
     <SafeAreaView style={styles.container}>
       <ScrollView contentContainerStyle={styles.scroll}>
         <Text style={styles.title}>{t("companyDashboard")}</Text>
 
+        {/* Project Section */}
         <View style={styles.section}>
           <Text style={styles.sectionTitle}>{t("addProject")}</Text>
           <TextInput
@@ -73,6 +105,7 @@ export default function CompanyDashboardScreen() {
           />
         </View>
 
+        {/* Client Section */}
         <View style={styles.section}>
           <Text style={styles.sectionTitle}>{t("clients")}</Text>
           <TextInput
@@ -95,67 +128,30 @@ export default function CompanyDashboardScreen() {
           />
         </View>
 
+        {/* Orders Section */}
+        <View style={styles.section}>
+          <Text style={styles.sectionTitle}>{isArabic ? "الطلبات" : "Orders"}</Text>
+          {loading ? (
+            <ActivityIndicator size="large" color="#8B4513" />
+          ) : (
+            <FlatList
+              data={orders}
+              keyExtractor={(item) => item.id}
+              renderItem={renderOrder}
+              contentContainerStyle={styles.list}
+            />
+          )}
+        </View>
+
+        {/* WhatsApp Payment Button */}
         <TouchableOpacity style={styles.payButton} onPress={openWhatsApp}>
           <Feather name="message-circle" size={20} color="#fff" />
-          <Text style={[styles.buttonText, { marginLeft: 8 }]}> {t("payViaWhatsapp")}</Text>
+          <Text style={[styles.buttonText, { marginLeft: 8 }]}>
+            {t("payViaWhatsapp") || (isArabic ? "الدفع عبر واتساب" : "Pay via WhatsApp")}
+          </Text>
         </TouchableOpacity>
       </ScrollView>
     </SafeAreaView>
-import React, { useEffect, useState } from "react";
-import { View, Text, FlatList, TouchableOpacity, StyleSheet, Linking, ActivityIndicator } from "react-native";
-import { useLanguage } from "../../context/LanguageContext";
-import api from "../../services/api";
-
-export default function CompanyDashboardScreen() {
-  const { language } = useLanguage();
-  const isArabic = language === "ar";
-  const [orders, setOrders] = useState([]);
-  const [loading, setLoading] = useState(true);
-
-  useEffect(() => {
-    const fetchOrders = async () => {
-      try {
-        const data = await api.orders.getAll();
-        setOrders(Array.isArray(data) ? data : data?.orders || []);
-      } catch (error) {
-        console.error("Error fetching orders", error.message);
-      } finally {
-        setLoading(false);
-      }
-    };
-    fetchOrders();
-  }, []);
-
-  const renderItem = ({ item }) => (
-    <View style={styles.orderCard}>
-      <Text style={styles.orderTitle}>{isArabic ? "طلب" : "Commande"} #{item.id}</Text>
-      <Text style={styles.orderStatus}>
-        {isArabic ? "الحالة" : "Statut"}: {item.status}
-      </Text>
-    </View>
-  );
-
-  const openWhatsApp = () => {
-    const url = "https://wa.me/212723073617";
-    Linking.openURL(url);
-  };
-
-  return (
-    <View style={styles.container}>
-      <TouchableOpacity style={styles.payButton} onPress={openWhatsApp}>
-        <Text style={styles.payText}>{isArabic ? "الدفع عبر واتساب" : "Payer via WhatsApp"}</Text>
-      </TouchableOpacity>
-      {loading ? (
-        <ActivityIndicator size="large" color="#8B4513" />
-      ) : (
-        <FlatList
-          data={orders}
-          keyExtractor={(item) => item.id}
-          renderItem={renderItem}
-          contentContainerStyle={styles.list}
-        />
-      )}
-    </View>
   );
 }
 
@@ -166,6 +162,7 @@ const styles = StyleSheet.create({
   },
   scroll: {
     padding: 20,
+    paddingBottom: 40,
   },
   title: {
     fontSize: 22,
@@ -223,23 +220,17 @@ const styles = StyleSheet.create({
   },
   listText: {
     color: "#333",
-
-    padding: 20,
+    padding: 10,
     backgroundColor: "#f5f5f5",
-  },
-  payButton: {
-    backgroundColor: "#25D366",
-    padding: 15,
-    borderRadius: 8,
-    marginBottom: 20,
-    alignItems: "center",
+    borderRadius: 6,
+    marginBottom: 5,
   },
   payText: {
     color: "#fff",
     fontWeight: "bold",
   },
   list: {
-    paddingBottom: 40,
+    paddingBottom: 10,
   },
   orderCard: {
     backgroundColor: "#fff",

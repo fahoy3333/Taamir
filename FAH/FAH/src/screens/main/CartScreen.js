@@ -97,7 +97,7 @@ export default function CartScreen() {
     }
   };
 
-  const handleSendToTaamir = () => {
+  /* const handleSendToTaamir = () => {
     if (!fullName.trim() || !phoneNumber.trim()) {
       Alert.alert(
         language === "ar" ? "خطأ" : "Erreur",
@@ -121,7 +121,7 @@ export default function CartScreen() {
       phoneNumber,
       cartItems,
     });
-  };
+  }; */
 
 
   return (
