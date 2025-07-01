@@ -1,0 +1,4 @@
+**/__pycache__/
+*.pyc
+FAH/FAH/package-lock.json
+FAH/FAH/src/services/api.js
