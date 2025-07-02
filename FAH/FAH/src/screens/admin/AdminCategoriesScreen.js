@@ -42,6 +42,7 @@ export default function AdminCategoriesScreen() {
 
   const handleRefresh = () => {
     setRefreshing(true);
+    console.log("🔄 Refreshing categories...");
     fetchCategories();
   };
 
@@ -54,11 +55,12 @@ export default function AdminCategoriesScreen() {
     try {
       if (currentCategory) {
         await api.admin.categories.update(currentCategory._id, {
-          name: categoryName,
+          [language === "ar" ? "name_ar" : "name_fr"]: categoryName,
+          name: categoryName, // Ensure name is also updated
         }); // ✅ Use _id
         Alert.alert("Succès", "Catégorie mise à jour avec succès !");
       } else {
-        await api.admin.categories.create({ name: categoryName });
+        await api.admin.categories.create({ [language === "ar" ? "name_ar" : "name_fr"]: categoryName });
         Alert.alert("Succès", "Catégorie créée avec succès !");
       }
       fetchCategories();

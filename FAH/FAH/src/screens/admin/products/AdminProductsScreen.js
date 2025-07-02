@@ -47,12 +47,12 @@ export default function AdminProductsScreen() {
 
       const categoriesMap = {};
       categoriesResponse.categories.forEach((category) => {
-        categoriesMap[category.id] = category.name;
+        categoriesMap[category._id] = category.name_fr;
       });
 
       const companiesMap = {};
       companiesResponse.companies.forEach((company) => {
-        companiesMap[company.id] = company.name;
+        companiesMap[company._id] = company.name;
       });
 
       setProducts(productsResponse.products || []);
@@ -188,7 +188,7 @@ export default function AdminProductsScreen() {
                   </View>
                 )}
                 <View style={styles.productInfo}>
-                  <Text style={styles.productName}>{item.name}</Text>
+                  <Text style={styles.productName}>{item.name_fr}</Text>
                   <Text style={styles.productCategory}>
                     {categories[item.category_id] || "Catégorie non spécifiée"}
                   </Text>
