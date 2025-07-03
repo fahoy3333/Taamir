@@ -16,6 +16,15 @@ async def get_product_by_id(product_id: str):
         raise HTTPException(status_code=404, detail="Product not found")
     return product
 
+def serialize_mongo_document(doc: dict, extra_ids: list = []) -> dict:
+    doc["id"] = str(doc["_id"])
+    doc.pop("_id", None)
+    for field in extra_ids:
+        if field in doc and isinstance(doc[field], ObjectId):
+            doc[field] = str(doc[field])
+    return doc
+
+
 
 async def update_product_by_id(product_id: str, updates: ProductUpdate, current_user: dict):
     product = await get_product_by_id(product_id)
@@ -54,7 +63,7 @@ async def update_product_by_id(product_id: str, updates: ProductUpdate, current_
     updated["id"] = str(updated["_id"])
     updated.pop("_id", None)
     updated.pop("owner_id", None)
-    return updated
+    return serialize_mongo_document(updated, ["category_id", "company_id", "owner_id"])
 
 
 async def delete_product_by_id(product_id: str, current_user: dict):

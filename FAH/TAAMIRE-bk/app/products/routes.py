@@ -103,6 +103,13 @@ async def create_product(product: ProductCreate, current_user: dict = Depends(ge
     except Exception as e:
         raise HTTPException(status_code=500, detail="Error creating product")
 
+def serialize_mongo_document(doc: dict, extra_ids: list = []) -> dict:
+    doc["id"] = str(doc["_id"])
+    doc.pop("_id", None)
+    for field in extra_ids:
+        if field in doc and isinstance(doc[field], ObjectId):
+            doc[field] = str(doc[field])
+    return doc
 
 @router.put("/{product_id}")
 async def update_product(product_id: str, updates: dict, current_user: dict = Depends(get_current_user)):
@@ -123,7 +130,7 @@ async def update_product(product_id: str, updates: dict, current_user: dict = De
 
     updated = await products_col.find_one({"_id": oid})
     updated["id"] = str(updated["_id"])
-    return updated
+    return serialize_mongo_document(updated, ["category_id", "company_id", "owner_id"])
 
 
 @router.delete("/{product_id}")

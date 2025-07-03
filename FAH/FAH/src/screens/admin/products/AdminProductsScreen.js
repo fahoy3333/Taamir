@@ -231,8 +231,9 @@ export default function AdminProductsScreen() {
                       categories,
                       companies,
                       units: MATERIAL_UNITS,
+                      onGoBack: fetchProductsAndRelations, // Pass the refresh function
                     })
-                  }
+                  }     
                 >
                   <Feather name="edit-2" size={20} color="#fff" />
                   <Text style={styles.actionButtonText}>Modifier</Text>
