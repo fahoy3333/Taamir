@@ -1,0 +1,17 @@
+fastapi
+pymongo
+python-dotenv
+twilio
+phonenumbers
+bcrypt
+pydantic
+uvicorn
+motor
+passlib[bcrypt]
+python-jose[cryptography]
+pydantic-settings
+email-validator
+PyJWT
+python-decouple
+python-multipart
+python-magic

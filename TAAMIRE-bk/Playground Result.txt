@@ -1,0 +1,15 @@
+[
+  {
+    "_id": {
+      "$oid": "67e8183e3aa70cca0d09be03"
+    },
+    "full_name": "Admin User",
+    "phone_number": "9999",
+    "password": "$2b$10$CwTycUXWue0Thq9StjUM0uJ8bWjQpQh8/9r8K6t5s8K9q9p9q9p9q",
+    "role": "admin",
+    "status": "active",
+    "created_at": {
+      "$date": "2025-03-29T17:49:29.060Z"
+    }
+  }
+]
