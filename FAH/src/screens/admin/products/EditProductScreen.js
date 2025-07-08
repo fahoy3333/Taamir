@@ -14,13 +14,13 @@ import api from "../../../services/api";
 export default function EditProductScreen() {
   const route = useRoute();
   const navigation = useNavigation();
-  const { product, categories, companies } = route.params;
+  const { product, categories, companies, onGoBack } = route.params;
 
   const [price, setPrice] = useState(product.price.toString());
   const [stock, setStock] = useState(product.stock.toString());
 
   const handleSave = async () => {
-    const productId = product.id;
+    const productId = product._id;
     const updatedData = {
       price: parseFloat(price),
       stock: parseInt(stock, 10),
@@ -35,6 +35,7 @@ export default function EditProductScreen() {
     try {
       await api.admin.products.update(productId, updatedData);
       Alert.alert("Succès", "Produit mis à jour avec succès !");
+      if (onGoBack) onGoBack();
       navigation.goBack();
     } catch (error) {
       console.error(

@@ -123,7 +123,7 @@ async def update_product(product_id: str, updates: dict, current_user: dict = De
 
     updated = await products_col.find_one({"_id": oid})
     updated["id"] = str(updated["_id"])
-    return updated
+    return serialize_mongo_document(updated, ["category_id", "company_id", "owner_id"])
 
 
 @router.delete("/{product_id}")
@@ -177,3 +177,11 @@ async def get_products_by_company_and_category(company_id: str, category_id: str
         return products
     except Exception as e:
         raise HTTPException(status_code=500, detail="Error fetching products")
+
+def serialize_mongo_document(doc: dict, extra_ids: list = []) -> dict:
+    doc["id"] = str(doc["_id"])
+    doc.pop("_id", None)
+    for field in extra_ids:
+        if field in doc and isinstance(doc[field], ObjectId):
+            doc[field] = str(doc[field])
+    return doc

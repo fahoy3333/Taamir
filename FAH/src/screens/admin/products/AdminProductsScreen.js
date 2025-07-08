@@ -252,6 +252,7 @@ export default function AdminProductsScreen() {
                       categories,
                       companies,
                       units: MATERIAL_UNITS,
+                      onGoBack: fetchProductsAndRelations,
                     })
                   }
                 >
