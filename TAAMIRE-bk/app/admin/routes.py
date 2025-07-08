@@ -72,7 +72,7 @@ async def get_pending_users(_: dict = Depends(admin_required)):
     users = [serialize_objectid(user) for user in users]  # Serialize ObjectId
     return {"users": users}
 
-@router.post("/users/{user_id}/approve")
+@router.put("/users/{user_id}/approve")
 async def approve_user(user_id: str, _: dict = Depends(admin_required)):
     """
     Approuve un utilisateur en attente.
