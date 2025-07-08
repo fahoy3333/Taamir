@@ -52,6 +52,9 @@ class TokenRequest(BaseModel):
     username: str
     password: str
 
+class PasswordResetRequest(BaseModel):
+    phone_number: Optional[str] = None
+    new_password: str
 
 # ==== USER ====
 class UserBase(BaseModel):

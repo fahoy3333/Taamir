@@ -10,7 +10,7 @@ from jose import JWTError
 import traceback
 from pydantic import BaseModel, Field, model_validator
 
-from app.models import LoginRequest, UserStatus
+from app.models import LoginRequest, UserStatus, PasswordResetRequest
 from app.database import users_col
 from app.config import settings
 from app.utils.security import (
@@ -244,3 +244,35 @@ async def refresh_token(refresh_token: str = Body(..., embed=True)):
         trace = traceback.format_exc()
         logger.error(f"❌ Unexpected error during token refresh: {str(e)}\nTraceback:\n{trace}")
         raise HTTPException(status_code=500, detail="Internal server error")
+
+@router.post("/reset-password")
+async def reset_password(data: PasswordResetRequest):
+    try:
+        logger.info(f"🔧 Password reset requested for: {data.phone_number}")
+
+        # Normalize phone number (assumes Morocco format)
+        try:
+            parsed_number = parse(data.phone_number, "MA")
+            normalized_number = format_number(parsed_number, PhoneNumberFormat.E164)
+        except NumberParseException:
+            raise HTTPException(status_code=400, detail="Invalid phone number format")
+
+        # Find user by phone number
+        user = await users_col.find_one({"phone_number": normalized_number})
+        if not user:
+            raise HTTPException(status_code=404, detail="User not found")
+
+        # Hash the new password and update it
+        hashed_pw = get_password_hash(data.new_password)
+        await users_col.update_one(
+            {"_id": user["_id"]},
+            {"$set": {"hashed_password": hashed_pw, "updated_at": datetime.utcnow()}}
+        )
+
+        return {"success": True, "message": "Password reset successful"}
+
+    except HTTPException as http_exc:
+        raise http_exc
+    except Exception as e:
+        logger.error(f"❌ Password reset failed: {traceback.format_exc()}")
+        raise HTTPException(status_code=500, detail="Failed to reset password")
