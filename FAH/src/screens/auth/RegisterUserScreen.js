@@ -7,6 +7,7 @@ import {
   StyleSheet,
   Alert,
   ActivityIndicator,
+  Keyboard
 } from "react-native";
 import api from "../../services/api";
 
@@ -36,7 +37,12 @@ export default function RegisterUserScreen({ navigation }) {
       Alert.alert("Succès", "Utilisateur enregistré avec succès.", [
         {
           text: "OK",
-          onPress: () => navigation.navigate("Login"),
+          onPress: () => {
+            Keyboard.dismiss();
+            setTimeout(() => {
+              navigation.navigate("Login");
+            }, 100); // 100ms delay to allow UI to stabilize
+          },
         },
       ]);
     } catch (error) {

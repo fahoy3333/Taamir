@@ -99,9 +99,19 @@ export default function SignupScreen() {
           isArabic ? "نجاح" : "Succès",
           isArabic
             ? "تم التسجيل بنجاح! يمكنك الآن تسجيل الدخول."
-            : "Inscription réussie ! Vous pouvez maintenant vous connecter."
+            : "Inscription réussie ! Vous pouvez maintenant vous connecter.",
+          [
+            {
+              text: "OK",
+              onPress: () => {
+                Keyboard.dismiss(); // ✅ dismiss keyboard
+                setTimeout(() => {
+                  navigation.navigate("Login"); // ✅ delay to prevent flicker
+                }, 100);
+              },
+            },
+          ]
         );
-        navigation.navigate("Login");
       }
     } catch (error) {
       console.error("❌ Signup error:", error.message);

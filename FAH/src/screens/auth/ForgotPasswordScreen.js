@@ -7,6 +7,7 @@ import {
   StyleSheet,
   SafeAreaView,
   Alert,
+  Keyboard,
 } from "react-native";
 import { useNavigation } from "@react-navigation/native";
 import { useLanguage } from "../../context/LanguageContext";
@@ -42,7 +43,12 @@ export default function ForgotPasswordScreen() {
       Alert.alert(t("success"), t("passwordResetSuccess"), [
         {
           text: "OK",
-          onPress: () => navigation.navigate("Login"),
+          onPress: () => {
+            Keyboard.dismiss();
+            setTimeout(() => {
+              navigation.navigate("Login");
+            }, 100); // 100ms delay to allow UI to stabilize
+          },
         },
       ]);
     } catch (error) {

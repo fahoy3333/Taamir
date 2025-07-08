@@ -24,8 +24,8 @@ const LoginScreen = ({ route }) => {
   const { t, language, changeLanguage } = useLanguage();
   const navigation = useNavigation();
 
-  const [phone, setPhone] = useState("9999"); // Default admin credentials
-  const [password, setPassword] = useState("admin123");
+  const [phone, setPhone] = useState(""); // Default admin credentials
+  const [password, setPassword] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
 
