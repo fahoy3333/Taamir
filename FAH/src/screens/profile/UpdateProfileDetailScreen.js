@@ -93,6 +93,7 @@ export default function UpdateProfileDetailScreen() {
         value={value}
         onChangeText={setValue}
         secureTextEntry={type === "password"}
+        keyboardType={type === "phoneNumber" ? "phone-pad" : "default"}
       />
 
       <TouchableOpacity
