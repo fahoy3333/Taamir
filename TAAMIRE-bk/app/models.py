@@ -65,7 +65,7 @@ class UserCreate(UserBase):
 
 
 class UserUpdate(BaseModel):
-    name: Optional[str] = None
+    name_fr: Optional[str] = None
     phone_number: Optional[str] = None
     password: Optional[str] = None
 

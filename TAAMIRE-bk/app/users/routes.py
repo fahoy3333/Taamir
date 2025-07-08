@@ -5,8 +5,12 @@ from app.utils.security import get_password_hash
 from app.deps import get_current_user, admin_required
 from bson import ObjectId
 from datetime import datetime
+import logging
 
 users_router = APIRouter(tags=["Users"])
+# Logger setup
+logger = logging.getLogger("uvicorn")
+logger.setLevel(logging.INFO)
 
 # Get own profile
 @users_router.get("/me")
@@ -16,27 +20,32 @@ async def get_my_profile(current_user: dict = Depends(get_current_user)):
     current_user.pop("_id", None)
     return current_user
 
-# Update own profile
+# ✅ Fixed: Convert _id to ObjectId when querying Mongo
 @users_router.put("/me")
 async def update_my_profile(updates: UserUpdate, current_user: dict = Depends(get_current_user)):
     """
     Update the current user's profile.
     """
     update_data = updates.dict(exclude_unset=True)
-
+    logger.info(f"update_data to set: {updates}")
     if "password" in update_data:
         update_data["hashed_password"] = get_password_hash(update_data.pop("password"))
 
     update_data["updated_at"] = datetime.utcnow()
-    result = await users_col.update_one({"_id": current_user["_id"]}, {"$set": update_data})
+
+    # ✅ Convert _id string to ObjectId
+    user_id = ObjectId(current_user["_id"]) if isinstance(current_user["_id"], str) else current_user["_id"]
+
+    result = await users_col.update_one({"_id": user_id}, {"$set": update_data})
 
     if result.matched_count == 0:
         raise HTTPException(status_code=404, detail="User not found")
 
-    updated_user = await users_col.find_one({"_id": current_user["_id"]})
+    updated_user = await users_col.find_one({"_id": user_id})
     updated_user.pop("hashed_password", None)
     updated_user["id"] = str(updated_user["_id"])
     updated_user.pop("_id", None)
+
     return updated_user
 
 # Admin: Get all users

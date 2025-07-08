@@ -14,6 +14,7 @@ from app.users.routes import users_router  # ✅ Import the users router
 from app.technicians.routes import router as technicians_router
 from app.recommendations.routes import router as recommendations_router
 from app.orders.routes import router as orders_router  # Import the orders router
+from app.users.routes import users_router as users_router  # ✅ Import the users router
 
 # Database
 from app.database import db
@@ -58,6 +59,9 @@ logger.info("✅ Auth router loaded at /auth")
 app.include_router(admin_router, prefix="/admin", tags=["Admin Panel"])
 logger.info("✅ Admin router loaded at /admin")
 
+app.include_router(users_router, prefix="/users", tags=["Users"])
+logger.info("✅ Users router loaded at /users")
+
 app.include_router(products_router, prefix="/products", tags=["Products"])
 logger.info("✅ Products router loaded at /products")
 
@@ -72,9 +76,9 @@ logger.info("✅ Public Companies router loaded at /companies")
 app.include_router(admin_companies_router, prefix="/admin/companies", tags=["Admin Companies"])
 logger.info("✅ Admin Companies router loaded at /admin/companies")
 
-# ✅ Include the users router
+""" # ✅ Include the users router
 app.include_router(users_router, prefix="/admin/users", tags=["Admin Users"])  # ✅ Include the users router
-logger.info("✅ Users router loaded at /admin/users")
+logger.info("✅ Users router loaded at /admin/users") """
 
 # ✅ Include the orders router
 app.include_router(orders_router, prefix="/admin/orders", tags=["Orders"])

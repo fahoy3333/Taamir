@@ -36,8 +36,8 @@ export default function UpdateProfileDetailScreen() {
 
     try {
       const updateData = {};
-      if (type === "fullName") updateData.fullName = value;
-      if (type === "phoneNumber") updateData.phoneNumber = value;
+      if (type === "fullName") updateData.name_fr = value;
+      if (type === "phoneNumber") updateData.phone_number = value;
       if (type === "password") updateData.password = value;
 
       await updateProfile(updateData);
