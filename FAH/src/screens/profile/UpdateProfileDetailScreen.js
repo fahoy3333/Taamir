@@ -6,11 +6,13 @@ import {
   TouchableOpacity,
   StyleSheet,
   Alert,
-  SafeAreaView,
+  KeyboardAvoidingView,
+  Platform,
 } from "react-native";
 import { useNavigation, useRoute } from "@react-navigation/native";
 import { useLanguage } from "../../context/LanguageContext";
 import { useAuth } from "../../context/AuthContext";
+import { SafeAreaView } from "react-native-safe-area-context";
 
 export default function UpdateProfileDetailScreen() {
   const navigation = useNavigation();
@@ -75,43 +77,48 @@ export default function UpdateProfileDetailScreen() {
   };
 
   return (
-    <SafeAreaView style={styles.container}>
-      <Text style={styles.title}>
-        {type === "fullName" &&
-          (isArabic ? "تحديث الاسم الكامل" : "Mettre à jour le nom complet")}
-        {type === "phoneNumber" &&
-          (isArabic
-            ? "تحديث رقم الهاتف"
-            : "Mettre à jour le numéro de téléphone")}
-        {type === "password" &&
-          (isArabic ? "تحديث كلمة المرور" : "Mettre à jour le mot de passe")}
-      </Text>
-
-      <TextInput
-        style={styles.input}
-        placeholder={getPlaceholder()}
-        value={value}
-        onChangeText={setValue}
-        secureTextEntry={type === "password"}
-        keyboardType={type === "phoneNumber" ? "phone-pad" : "default"}
-      />
-
-      <TouchableOpacity
-        style={styles.updateButton}
-        onPress={handleUpdate}
-        disabled={loading}
-      >
-        <Text style={styles.updateButtonText}>
-          {loading
-            ? isArabic
-              ? "جارٍ التحديث..."
-              : "Mise à jour..."
-            : isArabic
-            ? "تحديث"
-            : "Mettre à jour"}
+    <KeyboardAvoidingView
+      style={{ flex: 1 }}
+      behavior={Platform.OS === "ios" ? "padding" : "height"}
+    >
+      <SafeAreaView style={styles.container}>
+        <Text style={styles.title}>
+          {type === "fullName" &&
+            (isArabic ? "تحديث الاسم الكامل" : "Mettre à jour le nom complet")}
+          {type === "phoneNumber" &&
+            (isArabic
+              ? "تحديث رقم الهاتف"
+              : "Mettre à jour le numéro de téléphone")}
+          {type === "password" &&
+            (isArabic ? "تحديث كلمة المرور" : "Mettre à jour le mot de passe")}
         </Text>
-      </TouchableOpacity>
-    </SafeAreaView>
+
+        <TextInput
+          style={styles.input}
+          placeholder={getPlaceholder()}
+          value={value}
+          onChangeText={setValue}
+          secureTextEntry={type === "password"}
+          keyboardType={type === "phoneNumber" ? "phone-pad" : "default"}
+        />
+
+        <TouchableOpacity
+          style={styles.updateButton}
+          onPress={handleUpdate}
+          disabled={loading}
+        >
+          <Text style={styles.updateButtonText}>
+            {loading
+              ? isArabic
+                ? "جارٍ التحديث..."
+                : "Mise à jour..."
+              : isArabic
+              ? "تحديث"
+              : "Mettre à jour"}
+          </Text>
+        </TouchableOpacity>
+      </SafeAreaView>
+    </KeyboardAvoidingView>
   );
 }
 

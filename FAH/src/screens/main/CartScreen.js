@@ -6,17 +6,19 @@ import {
   Text,
   StyleSheet,
   TouchableOpacity,
-  SafeAreaView,
   ScrollView,
   Alert,
   TextInput,
   Linking,
+  KeyboardAvoidingView,
+  Platform,
 } from "react-native";
 import { Feather } from "@expo/vector-icons";
 import { useNavigation } from "@react-navigation/native";
 import { useLanguage } from "../../context/LanguageContext";
 import { useCart } from "../../context/CartContext";
 import { useState } from "react";
+import { SafeAreaView } from "react-native-safe-area-context";
 
 export default function CartScreen() {
   const navigation = useNavigation();
@@ -132,79 +134,83 @@ export default function CartScreen() {
           </TouchableOpacity>
         )}
       </View>
-
-      {cartItems.length === 0 ? (
-        <View style={styles.emptyContainer}>
-          <Feather name="shopping-cart" size={64} color="#ccc" />
-          <Text style={styles.emptyText}>{t("cartEmpty")}</Text>
-        </View>
-      ) : (
-        <ScrollView style={styles.scrollContainer}>
-          {Object.entries(groupedItems).map(([groupKey, items]) => {
-            const [company] = groupKey.split("-");
-            return (
-              <View key={groupKey} style={styles.companySection}>
-                <Text style={styles.companyName}>{company}</Text>
-                {items.map((item) => (
-                  <View key={item.productId || item.id} style={styles.cartItem}>
-                    <View style={styles.cartItemDetails}>
-                      <Text style={styles.itemName}>{item.productName}</Text>
-                      <Text style={styles.itemPrice}>
-                        {language === "ar" || language === "ma"
-                          ? "السعر"
-                          : "Prix"}
-                        : {Number(item.price).toFixed(2)} MAD
-                      </Text>
-                      <Text style={styles.itemQuantity}>
-                        {language === "ar" || language === "ma"
-                          ? "الكمية"
-                          : "Quantité"}
-                        : {Number(item.quantity)}
-                      </Text>
-                    </View>
-                  </View>
-                ))}
-              </View>
-            );
-          })}
-
-          {/* User Input Section */}
-          <View style={styles.inputSection}>
-            <Text style={styles.inputLabel}>{t("fullName")}</Text>
-            <TextInput
-              style={styles.input}
-              placeholder={t("enterFullName")}
-              value={fullName}
-              onChangeText={setFullName}
-            />
-            <Text style={styles.inputLabel}>{t("phoneNumber")}</Text>
-            <TextInput
-              style={styles.input}
-              placeholder={t("enterPhoneNumber")}
-              keyboardType="phone-pad"
-              value={phoneNumber}
-              onChangeText={setPhoneNumber}
-            />
-          </View>
-        </ScrollView>
-      )}
-
-      <View style={styles.summaryContainer}>
-        <Text style={styles.summaryText}>
-          {t("totalQuantity")}: {totalQuantity}
-        </Text>
-        <Text style={styles.summaryText}>
-          {t("totalPrice")}: {totalPrice.toFixed(2)} MAD
-        </Text>
-      </View>
-
-      <TouchableOpacity
-        style={styles.whatsappButton}
-        onPress={handleSendToTaamir}
+      <KeyboardAvoidingView
+          style={{ flex: 1 }}
+          behavior={Platform.OS === "ios" ? "padding" : "height"}
       >
-        <Feather name="send" size={20} color="#fff" />
-        <Text style={styles.buttonText}>{t("sendToTaamir")}</Text>
-      </TouchableOpacity>
+        {cartItems.length === 0 ? (
+          <View style={styles.emptyContainer}>
+            <Feather name="shopping-cart" size={64} color="#ccc" />
+            <Text style={styles.emptyText}>{t("cartEmpty")}</Text>
+          </View>
+        ) : (
+          <ScrollView style={styles.scrollContainer}>
+            {Object.entries(groupedItems).map(([groupKey, items]) => {
+              const [company] = groupKey.split("-");
+              return (
+                <View key={groupKey} style={styles.companySection}>
+                  <Text style={styles.companyName}>{company}</Text>
+                  {items.map((item) => (
+                    <View key={item.productId || item.id} style={styles.cartItem}>
+                      <View style={styles.cartItemDetails}>
+                        <Text style={styles.itemName}>{item.productName}</Text>
+                        <Text style={styles.itemPrice}>
+                          {language === "ar" || language === "ma"
+                            ? "السعر"
+                            : "Prix"}
+                          : {Number(item.price).toFixed(2)} MAD
+                        </Text>
+                        <Text style={styles.itemQuantity}>
+                          {language === "ar" || language === "ma"
+                            ? "الكمية"
+                            : "Quantité"}
+                          : {Number(item.quantity)}
+                        </Text>
+                      </View>
+                    </View>
+                  ))}
+                </View>
+              );
+            })}
+
+            {/* User Input Section */}
+            <View style={styles.inputSection}>
+              <Text style={styles.inputLabel}>{t("fullName")}</Text>
+              <TextInput
+                style={styles.input}
+                placeholder={t("enterFullName")}
+                value={fullName}
+                onChangeText={setFullName}
+              />
+              <Text style={styles.inputLabel}>{t("phoneNumber")}</Text>
+              <TextInput
+                style={styles.input}
+                placeholder={t("enterPhoneNumber")}
+                keyboardType="phone-pad"
+                value={phoneNumber}
+                onChangeText={setPhoneNumber}
+              />
+            </View>
+          </ScrollView>
+        )}
+
+        <View style={styles.summaryContainer}>
+          <Text style={styles.summaryText}>
+            {t("totalQuantity")}: {totalQuantity}
+          </Text>
+          <Text style={styles.summaryText}>
+            {t("totalPrice")}: {totalPrice.toFixed(2)} MAD
+          </Text>
+        </View>
+
+        <TouchableOpacity
+          style={styles.whatsappButton}
+          onPress={handleSendToTaamir}
+        >
+          <Feather name="send" size={20} color="#fff" />
+          <Text style={styles.buttonText}>{t("sendToTaamir")}</Text>
+        </TouchableOpacity>
+      </KeyboardAvoidingView>
     </SafeAreaView>
   );
 }

@@ -4,10 +4,10 @@ import {
   Text,
   StyleSheet,
   TouchableOpacity,
-  SafeAreaView,
 } from "react-native";
 import { useNavigation } from "@react-navigation/native";
 import { useLanguage } from "../../context/LanguageContext";
+import { SafeAreaView } from "react-native-safe-area-context";
 
 export default function EditProfileScreen() {
   const navigation = useNavigation();
@@ -68,16 +68,19 @@ const styles = StyleSheet.create({
     padding: 20,
   },
   header: {
-    marginBottom: 20,
+    marginTop: 100,
   },
   headerTitle: {
     fontSize: 24,
     fontWeight: "bold",
     color: "#8B4513",
     textAlign: "center",
+    marginBottom: 10,
   },
   optionsContainer: {
-    marginTop: 20,
+    flex: 1,
+    justifyContent: "center",
+    marginBottom: 250,
   },
   optionButton: {
     backgroundColor: "#8B4513",
