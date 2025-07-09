@@ -7,12 +7,12 @@ import {
   StyleSheet,
   Alert,
   TouchableOpacity,
-  SafeAreaView,
   Platform,
 } from "react-native";
 import { Feather } from "@expo/vector-icons";
 import { useNavigation } from "@react-navigation/native";
 import api from "../../services/api";
+import { SafeAreaView } from "react-native-safe-area-context";
 
 export default function AdminUsersScreen() {
   const navigation = useNavigation();

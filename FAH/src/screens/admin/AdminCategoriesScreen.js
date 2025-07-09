@@ -4,7 +4,6 @@ import {
   Text,
   StyleSheet,
   TouchableOpacity,
-  SafeAreaView,
   ScrollView,
   Alert,
   Platform,
@@ -16,6 +15,7 @@ import { Feather } from "@expo/vector-icons";
 import { useNavigation } from "@react-navigation/native";
 import api from "../../services/api";
 import { useLanguage } from "../../context/LanguageContext";
+import { SafeAreaView } from "react-native-safe-area-context";
 
 export default function AdminCategoriesScreen() {
   const navigation = useNavigation();

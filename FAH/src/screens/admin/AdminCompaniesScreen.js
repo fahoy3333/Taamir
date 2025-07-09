@@ -9,7 +9,6 @@ import {
   TouchableOpacity,
   Modal,
   TextInput,
-  SafeAreaView,
   Image,
   Platform,
 } from "react-native";
@@ -17,6 +16,7 @@ import * as ImagePicker from "expo-image-picker";
 import { Feather } from "@expo/vector-icons";
 import { useNavigation } from "@react-navigation/native";
 import api from "../../services/api";
+import { SafeAreaView } from "react-native-safe-area-context";
 
 export default function AdminCompaniesScreen() {
   const navigation = useNavigation();

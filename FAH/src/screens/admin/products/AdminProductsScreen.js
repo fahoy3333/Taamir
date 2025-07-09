@@ -4,7 +4,6 @@ import {
   Text,
   StyleSheet,
   TouchableOpacity,
-  SafeAreaView,
   FlatList,
   Alert,
   ActivityIndicator,
@@ -15,6 +14,7 @@ import { Feather } from "@expo/vector-icons";
 import { useNavigation } from "@react-navigation/native";
 import { useAuth } from "../../../context/AuthContext";
 import api from "../../../services/api";
+import { SafeAreaView } from "react-native-safe-area-context";
 
 const MATERIAL_UNITS = {
   BAGS: "sacs",

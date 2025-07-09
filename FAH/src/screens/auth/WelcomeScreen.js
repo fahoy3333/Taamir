@@ -6,12 +6,12 @@ import {
   StyleSheet,
   TouchableOpacity,
   ImageBackground,
-  SafeAreaView,
   Platform,
   Image,
 } from "react-native";
 import { useNavigation } from "@react-navigation/native";
 import AsyncStorage from "@react-native-async-storage/async-storage";
+import { SafeAreaView } from "react-native-safe-area-context";
 // import { useLanguage } from "../../context/LanguageContext"; // Désactivé, on garde uniquement le français
 
 export default function WelcomeScreen() {
@@ -223,6 +223,7 @@ const styles = StyleSheet.create({
     padding: 15,
     alignItems: "center",
     marginBottom: 15,
+    bottom: 200
   },
   buttonText: {
     color: "#FFF",

@@ -9,12 +9,12 @@ import {
   StyleSheet,
   Alert,
   Platform,
-  SafeAreaView,
 } from "react-native";
 import { useAuth } from "../../context/AuthContext";
 import { Feather } from "@expo/vector-icons";
 import { useNavigation } from "@react-navigation/native";
 import api from "../../services/api";
+import { SafeAreaView } from "react-native-safe-area-context";
 
 export default function AdminPendingUsersScreen() {
   const navigation = useNavigation();

@@ -4,7 +4,6 @@ import {
   Text,
   StyleSheet,
   TouchableOpacity,
-  SafeAreaView,
   ScrollView,
   TextInput,
   Alert,
@@ -16,6 +15,7 @@ import { Feather } from "@expo/vector-icons";
 import { useNavigation } from "@react-navigation/native";
 import * as ImagePicker from "expo-image-picker";
 import api from "../../../services/api";
+import { SafeAreaView } from "react-native-safe-area-context";
 
 const MATERIAL_TYPES = {
   CEMENT: "Ciment",

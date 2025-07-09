@@ -2,6 +2,7 @@ import React, { useEffect } from "react";
 import { NavigationContainer } from "@react-navigation/native";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import * as SplashScreen from "expo-splash-screen";
+import { SafeAreaProvider } from "react-native-safe-area-context";
 
 // Context Providers
 import { AuthProvider } from "./src/context/AuthContext"; // Ensure correct export/import
@@ -46,16 +47,18 @@ export default function App() {
   }, []);
 
   return (
-    <AuthProvider>
-      <LanguageProvider>
-        <FilterProvider>
-          <CartProvider>
-            <NavigationContainer linking={linking}>
-              <AppNavigator />
-            </NavigationContainer>
-          </CartProvider>
-        </FilterProvider>
-      </LanguageProvider>
-    </AuthProvider>
+    <SafeAreaProvider>
+      <AuthProvider>
+        <LanguageProvider>
+          <FilterProvider>
+            <CartProvider>
+              <NavigationContainer linking={linking}>
+                <AppNavigator />
+              </NavigationContainer>
+            </CartProvider>
+          </FilterProvider>
+        </LanguageProvider>
+      </AuthProvider>
+    </SafeAreaProvider>
   );
 }

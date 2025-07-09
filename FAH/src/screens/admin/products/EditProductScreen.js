@@ -6,10 +6,10 @@ import {
   TextInput,
   Button,
   Alert,
-  SafeAreaView,
 } from "react-native";
 import { useRoute, useNavigation } from "@react-navigation/native";
 import api from "../../../services/api";
+import { SafeAreaView } from "react-native-safe-area-context";
 
 export default function EditProductScreen() {
   const route = useRoute();
