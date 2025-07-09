@@ -7,6 +7,8 @@ import {
   StyleSheet,
   SafeAreaView,
   Alert,
+  KeyboardAvoidingView,
+  Platform,
   Keyboard,
 } from "react-native";
 import { useNavigation } from "@react-navigation/native";
@@ -45,9 +47,7 @@ export default function ForgotPasswordScreen() {
           text: "OK",
           onPress: () => {
             Keyboard.dismiss();
-            setTimeout(() => {
-              navigation.navigate("Login");
-            }, 100); // 100ms delay to allow UI to stabilize
+            navigation.goBack();
           },
         },
       ]);
@@ -62,35 +62,40 @@ export default function ForgotPasswordScreen() {
   const textAlign = isArabic ? "right" : "left";
 
   return (
-    <SafeAreaView style={styles.container}>
-      <Text style={styles.title}>{t("resetPassword")}</Text>
-      <TextInput
-        style={[styles.input, { textAlign }]}
-        placeholder={t("phoneNumber")}
-        keyboardType="phone-pad"
-        value={phoneNumber}
-        onChangeText={setPhoneNumber}
-      />
-      <TextInput
-        style={[styles.input, { textAlign }]}
-        placeholder={t("enterNewPassword")}
-        secureTextEntry
-        value={password}
-        onChangeText={setPassword}
-      />
-      <TextInput
-        style={[styles.input, { textAlign }]}
-        placeholder={t("confirmNewPassword")}
-        secureTextEntry
-        value={confirmPassword}
-        onChangeText={setConfirmPassword}
-      />
-      <TouchableOpacity style={styles.button} onPress={handleReset} disabled={loading}>
-        <Text style={styles.buttonText}>
-          {loading ? t("loading") : t("reset")}
-        </Text>
-      </TouchableOpacity>
-    </SafeAreaView>
+    <KeyboardAvoidingView
+      style={{ flex: 1 }}
+      behavior={Platform.OS === "ios" ? "padding" : "height"}
+    >
+      <SafeAreaView style={styles.container}>
+        <Text style={styles.title}>{t("resetPassword")}</Text>
+        <TextInput
+          style={[styles.input, { textAlign }]}
+          placeholder={t("phoneNumber")}
+          keyboardType="phone-pad"
+          value={phoneNumber}
+          onChangeText={setPhoneNumber}
+        />
+        <TextInput
+          style={[styles.input, { textAlign }]}
+          placeholder={t("enterNewPassword")}
+          secureTextEntry
+          value={password}
+          onChangeText={setPassword}
+        />
+        <TextInput
+          style={[styles.input, { textAlign }]}
+          placeholder={t("confirmNewPassword")}
+          secureTextEntry
+          value={confirmPassword}
+          onChangeText={setConfirmPassword}
+        />
+        <TouchableOpacity style={styles.button} onPress={handleReset} disabled={loading}>
+          <Text style={styles.buttonText}>
+            {loading ? t("loading") : t("reset")}
+          </Text>
+        </TouchableOpacity>
+      </SafeAreaView>
+    </KeyboardAvoidingView>
   );
 }
 

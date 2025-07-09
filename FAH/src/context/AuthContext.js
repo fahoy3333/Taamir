@@ -98,6 +98,19 @@ export const AuthProvider = ({ children }) => {
     ]);
   };
 
+  const logoutAndClear = async () => {
+    try {
+      setUser(null);
+      setAuthTokens(null);
+      await AsyncStorage.clear();
+      console.log("✅ Déconnexion réussie");
+      return true;
+    } catch (error) {
+      console.error("❌ Logout error:", error);
+      return false;
+    }
+  };
+
   // Token refresher
   const updateToken = async () => {
     if (!authTokens?.refresh_token) {
@@ -191,6 +204,7 @@ export const AuthProvider = ({ children }) => {
     user,
     login,
     logout,
+    logoutAndClear,
     register,
     updateProfile,
     loading,

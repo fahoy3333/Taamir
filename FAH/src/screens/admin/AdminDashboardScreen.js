@@ -22,19 +22,19 @@ const CARD_WIDTH = (width - (40 + CARD_MARGIN * 2)) / 2;
 
 export default function AdminDashboardScreen() {
   const navigation = useNavigation();
-  const { user, logout } = useAuth();
+  const { user, logoutAndClear } = useAuth();
   const [isLoading, setIsLoading] = useState(false);
   const [pendingCount, setPendingCount] = useState(0);
 
-  useEffect(() => {
-    if (!user) {
-      console.warn("⚠️ User not authenticated. Redirecting to login.");
-      navigation.reset({
-        index: 0,
-        routes: [{ name: "Login", params: { isReAuth: true } }],
-      });
-    }
-  }, [user]);
+  // useEffect(() => {
+  //   if (!user) {
+  //     console.warn("⚠️ User not authenticated. Redirecting to login.");
+  //     navigation.reset({
+  //       index: 0,
+  //       routes: [{ name: "Login", params: { isReAuth: true } }],
+  //     });
+  //   }
+  // }, [user]);
 
   const fetchPendingUsers = useCallback(() => {
     const fetchData = async () => {
@@ -77,17 +77,29 @@ export default function AdminDashboardScreen() {
   );
 
   const handleLogout = useCallback(async () => {
-    try {
-      setIsLoading(true);
-      await logout();
-      navigation.reset({ index: 0, routes: [{ name: "Welcome" }] });
-    } catch (error) {
-      console.error("Logout error:", error);
-      Alert.alert("Erreur", "Échec de la déconnexion");
-    } finally {
-      setIsLoading(false);
-    }
-  }, [logout, navigation]);
+    Alert.alert("Déconnexion", "Êtes-vous sûr de vouloir vous déconnecter ?", [
+      { text: "Annuler", style: "cancel" },
+      {
+        text: "Oui",
+        onPress: () => {
+          navigation.reset({ index: 0, routes: [{ name: "Welcome" }] });
+
+          setTimeout(async () => {
+            try {
+              setIsLoading(true);
+              await logoutAndClear();
+            } catch (error) {
+              console.error("Logout error:", error);
+              // Alert.alert("Erreur", "Échec de la déconnexion");
+            } finally {
+              setIsLoading(false);
+            }
+          }, 100);
+        },
+      },
+    ]);
+  }, [logoutAndClear, navigation]);
+
 
   const menuItems = [
     ...(user?.role === "admin"

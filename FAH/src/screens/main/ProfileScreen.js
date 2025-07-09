@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useCallback } from "react";
 import {
   View,
   Text,
@@ -9,6 +9,7 @@ import {
   SafeAreaView,
   Modal,
   Image,
+  Alert,
   Dimensions, // ✅ Ensure Dimensions is imported
 } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
@@ -20,17 +21,37 @@ const { width } = Dimensions.get("window");
 const CARD_WIDTH = width - 40;
 
 export default function ProfileScreen() {
-  const { authTokens, user, logout } = useAuth();
+  const { authTokens, user, logoutAndClear } = useAuth();
   const navigation = useNavigation();
   const { language } = useLanguage();
   const [isModalVisible, setModalVisible] = useState(false);
 
   const isArabic = language === "ar";
 
-  const handleLogout = async () => {
-    await logout();
-    navigation.reset({ index: 0, routes: [{ name: "Welcome" }] });
-  };
+  const handleLogout = useCallback(async () => {
+    console.log("🔒 Logging out...");
+    Alert.alert("Déconnexion", "Êtes-vous sûr de vouloir vous déconnecter ?", [
+      { text: "Annuler", style: "cancel" },
+      {
+        text: "Oui",
+        onPress: () => {
+          navigation.reset({ index: 0, routes: [{ name: "Welcome" }] });
+
+          setTimeout(async () => {
+            try {
+              //setIsLoading(true);
+              await logoutAndClear();
+            } catch (error) {
+              console.error("Logout error:", error);
+              // Alert.alert("Erreur", "Échec de la déconnexion");
+            } finally {
+              //setIsLoading(false);
+            }
+          }, 100);
+        },
+      },
+    ]);
+  }, [logoutAndClear, navigation]);
 
   const handleShowPrivacyPolicy = () => {
     try {

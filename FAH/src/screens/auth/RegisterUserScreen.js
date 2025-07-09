@@ -39,9 +39,7 @@ export default function RegisterUserScreen({ navigation }) {
           text: "OK",
           onPress: () => {
             Keyboard.dismiss();
-            setTimeout(() => {
-              navigation.navigate("Login");
-            }, 100); // 100ms delay to allow UI to stabilize
+            navigation.goBack();
           },
         },
       ]);
