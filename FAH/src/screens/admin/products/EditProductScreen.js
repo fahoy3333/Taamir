@@ -6,6 +6,8 @@ import {
   TextInput,
   Button,
   Alert,
+  KeyboardAvoidingView,
+  Platform,
 } from "react-native";
 import { useRoute, useNavigation } from "@react-navigation/native";
 import api from "../../../services/api";
@@ -47,34 +49,39 @@ export default function EditProductScreen() {
   };
 
   return (
-    <SafeAreaView style={styles.container}>
-      <Text style={styles.title}>Modifier le produit</Text>
-      <Text style={styles.label}>Nom du produit</Text>
-      <Text style={styles.value}>{product.name}</Text>
-      <Text style={styles.label}>Catégorie</Text>
-      <Text style={styles.value}>
-        {categories[product.category_id] || "Non spécifiée"}
-      </Text>
-      <Text style={styles.label}>Entreprise</Text>
-      <Text style={styles.value}>
-        {companies[product.company_id] || "Non spécifiée"}
-      </Text>
-      <Text style={styles.label}>Prix (MAD)</Text>
-      <TextInput
-        style={styles.input}
-        keyboardType="numeric"
-        value={price}
-        onChangeText={setPrice}
-      />
-      <Text style={styles.label}>Stock</Text>
-      <TextInput
-        style={styles.input}
-        keyboardType="numeric"
-        value={stock}
-        onChangeText={setStock}
-      />
-      <Button title="Enregistrer" onPress={handleSave} />
-    </SafeAreaView>
+    <KeyboardAvoidingView
+      style={{ flex: 1 }}
+      behavior={Platform.OS === "ios" ? "padding" : "height"}
+    >
+      <SafeAreaView style={styles.container}>
+        <Text style={styles.title}>Modifier le produit</Text>
+        <Text style={styles.label}>Nom du produit</Text>
+        <Text style={styles.value}>{product.name}</Text>
+        <Text style={styles.label}>Catégorie</Text>
+        <Text style={styles.value}>
+          {categories[product.category_id] || "Non spécifiée"}
+        </Text>
+        <Text style={styles.label}>Entreprise</Text>
+        <Text style={styles.value}>
+          {companies[product.company_id] || "Non spécifiée"}
+        </Text>
+        <Text style={styles.label}>Prix (MAD)</Text>
+        <TextInput
+          style={styles.input}
+          keyboardType="numeric"
+          value={price}
+          onChangeText={setPrice}
+        />
+        <Text style={styles.label}>Stock</Text>
+        <TextInput
+          style={styles.input}
+          keyboardType="numeric"
+          value={stock}
+          onChangeText={setStock}
+        />
+        <Button title="Enregistrer" onPress={handleSave} />
+      </SafeAreaView>
+    </KeyboardAvoidingView>
   );
 }
 

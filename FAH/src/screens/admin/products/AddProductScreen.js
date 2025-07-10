@@ -10,6 +10,7 @@ import {
   Platform,
   Image,
   ActivityIndicator,
+  KeyboardAvoidingView,
 } from "react-native";
 import { Feather } from "@expo/vector-icons";
 import { useNavigation } from "@react-navigation/native";
@@ -366,155 +367,160 @@ export default function AddProductScreen() {
   }
 
   return (
-    <SafeAreaView style={styles.container}>
-      <View style={styles.mainContent}>
-        <View style={styles.header}>
-          <TouchableOpacity
-            style={styles.backBtn}
-            onPress={() => navigation.goBack()}
-          >
-            <Feather name="arrow-left" size={24} color="#8B4513" />
-          </TouchableOpacity>
-          <Text style={styles.title}>Nouveau Matériau</Text>
-          <View style={styles.placeholder} />
-        </View>
-
-        <ScrollView
-          style={styles.content}
-          contentContainerStyle={styles.scrollContent}
-          showsVerticalScrollIndicator={false}
-        >
-          <View style={styles.imageSection}>
-            {productData.image ? (
-              <Image
-                source={{ uri: productData.image }}
-                style={styles.preview}
-              />
-            ) : (
-              <View style={styles.imagePlaceholder}>
-                <Feather name="image" size={48} color="#8B4513" />
-                <Text style={styles.imagePlaceholderText}>
-                  Aucune image sélectionnée
-                </Text>
-              </View>
-            )}
+    <KeyboardAvoidingView
+      style={{ flex: 1 }}
+      behavior={Platform.OS === "ios" ? "padding" : "height"}
+    >
+      <SafeAreaView style={styles.container}>
+        <View style={styles.mainContent}>
+          <View style={styles.header}>
             <TouchableOpacity
-              style={styles.imagePickerButton}
-              onPress={pickImage}
+              style={styles.backBtn}
+              onPress={() => navigation.goBack()}
             >
-              <Feather
-                name={productData.image ? "edit-2" : "upload"}
-                size={20}
-                color="#8B4513"
-              />
-              <Text style={styles.imagePickerText}>
-                {productData.image ? "Modifier l'image" : "Ajouter une image"}
-              </Text>
+              <Feather name="arrow-left" size={24} color="#8B4513" />
+            </TouchableOpacity>
+            <Text style={styles.title}>Nouveau Matériau</Text>
+            <View style={styles.placeholder} />
+          </View>
+
+          <ScrollView
+            style={styles.content}
+            contentContainerStyle={styles.scrollContent}
+            showsVerticalScrollIndicator={false}
+          >
+            <View style={styles.imageSection}>
+              {productData.image ? (
+                <Image
+                  source={{ uri: productData.image }}
+                  style={styles.preview}
+                />
+              ) : (
+                <View style={styles.imagePlaceholder}>
+                  <Feather name="image" size={48} color="#8B4513" />
+                  <Text style={styles.imagePlaceholderText}>
+                    Aucune image sélectionnée
+                  </Text>
+                </View>
+              )}
+              <TouchableOpacity
+                style={styles.imagePickerButton}
+                onPress={pickImage}
+              >
+                <Feather
+                  name={productData.image ? "edit-2" : "upload"}
+                  size={20}
+                  color="#8B4513"
+                />
+                <Text style={styles.imagePickerText}>
+                  {productData.image ? "Modifier l'image" : "Ajouter une image"}
+                </Text>
+              </TouchableOpacity>
+            </View>
+
+            <View style={styles.formSection}>
+              <View style={styles.inputGroup}>
+                <Text style={styles.inputLabel}>Nom du matériau</Text>
+                <TextInput
+                  style={styles.input}
+                  placeholder="Ex: Ciment Portland"
+                  value={productData.name}
+                  onChangeText={(text) =>
+                    setProductData({ ...productData, name: text })
+                  }
+                />
+              </View>
+
+              {renderMaterialTypeSelector()}
+
+              <View style={styles.inputGroup}>
+                <Text style={styles.inputLabel}>Description</Text>
+                <TextInput
+                  style={[styles.input, styles.textArea]}
+                  placeholder="Description détaillée du matériau"
+                  multiline
+                  numberOfLines={4}
+                  value={productData.description}
+                  onChangeText={(text) =>
+                    setProductData({ ...productData, description: text })
+                  }
+                />
+              </View>
+
+              <View style={styles.row}>
+                <View style={[styles.inputGroup, { flex: 1, marginRight: 8 }]}>
+                  <Text style={styles.inputLabel}>Prix (MAD)</Text>
+                  <TextInput
+                    style={styles.input}
+                    placeholder="0.00"
+                    keyboardType="decimal-pad"
+                    value={productData.price}
+                    onChangeText={(text) =>
+                      setProductData({ ...productData, price: text })
+                    }
+                  />
+                </View>
+
+                <View style={[styles.inputGroup, { flex: 1, marginLeft: 8 }]}>
+                  <Text style={styles.inputLabel}>Stock</Text>
+                  <TextInput
+                    style={styles.input}
+                    placeholder="0"
+                    keyboardType="number-pad"
+                    value={productData.stock}
+                    onChangeText={(text) =>
+                      setProductData({ ...productData, stock: text })
+                    }
+                  />
+                </View>
+              </View>
+
+              {renderUnitSelector()}
+              {renderCategorySelector()}
+              {renderCompanySelector()}
+
+              {specFields.length > 0 && (
+                <View style={styles.specificationsSection}>
+                  <Text style={styles.sectionTitle}>
+                    Spécifications techniques
+                  </Text>
+                  {specFields.map((field) => (
+                    <View key={field} style={styles.inputGroup}>
+                      <Text style={styles.inputLabel}>{field}</Text>
+                      <TextInput
+                        style={styles.input}
+                        placeholder={`Entrez ${field.toLowerCase()}`}
+                        value={productData.specifications.get(field) || ""}
+                        onChangeText={(value) =>
+                          updateSpecification(field, value)
+                        }
+                      />
+                    </View>
+                  ))}
+                </View>
+              )}
+            </View>
+          </ScrollView>
+
+          <View style={styles.footer}>
+            <TouchableOpacity
+              style={[styles.saveButton, loading && styles.saveButtonDisabled]}
+              onPress={handleSave}
+              disabled={loading}
+            >
+              {loading ? (
+                <Text style={styles.saveButtonText}>Création en cours...</Text>
+              ) : (
+                <>
+                  <Feather name="check" size={20} color="#fff" />
+                  <Text style={styles.saveButtonText}>Créer le matériau</Text>
+                </>
+              )}
             </TouchableOpacity>
           </View>
-
-          <View style={styles.formSection}>
-            <View style={styles.inputGroup}>
-              <Text style={styles.inputLabel}>Nom du matériau</Text>
-              <TextInput
-                style={styles.input}
-                placeholder="Ex: Ciment Portland"
-                value={productData.name}
-                onChangeText={(text) =>
-                  setProductData({ ...productData, name: text })
-                }
-              />
-            </View>
-
-            {renderMaterialTypeSelector()}
-
-            <View style={styles.inputGroup}>
-              <Text style={styles.inputLabel}>Description</Text>
-              <TextInput
-                style={[styles.input, styles.textArea]}
-                placeholder="Description détaillée du matériau"
-                multiline
-                numberOfLines={4}
-                value={productData.description}
-                onChangeText={(text) =>
-                  setProductData({ ...productData, description: text })
-                }
-              />
-            </View>
-
-            <View style={styles.row}>
-              <View style={[styles.inputGroup, { flex: 1, marginRight: 8 }]}>
-                <Text style={styles.inputLabel}>Prix (MAD)</Text>
-                <TextInput
-                  style={styles.input}
-                  placeholder="0.00"
-                  keyboardType="decimal-pad"
-                  value={productData.price}
-                  onChangeText={(text) =>
-                    setProductData({ ...productData, price: text })
-                  }
-                />
-              </View>
-
-              <View style={[styles.inputGroup, { flex: 1, marginLeft: 8 }]}>
-                <Text style={styles.inputLabel}>Stock</Text>
-                <TextInput
-                  style={styles.input}
-                  placeholder="0"
-                  keyboardType="number-pad"
-                  value={productData.stock}
-                  onChangeText={(text) =>
-                    setProductData({ ...productData, stock: text })
-                  }
-                />
-              </View>
-            </View>
-
-            {renderUnitSelector()}
-            {renderCategorySelector()}
-            {renderCompanySelector()}
-
-            {specFields.length > 0 && (
-              <View style={styles.specificationsSection}>
-                <Text style={styles.sectionTitle}>
-                  Spécifications techniques
-                </Text>
-                {specFields.map((field) => (
-                  <View key={field} style={styles.inputGroup}>
-                    <Text style={styles.inputLabel}>{field}</Text>
-                    <TextInput
-                      style={styles.input}
-                      placeholder={`Entrez ${field.toLowerCase()}`}
-                      value={productData.specifications.get(field) || ""}
-                      onChangeText={(value) =>
-                        updateSpecification(field, value)
-                      }
-                    />
-                  </View>
-                ))}
-              </View>
-            )}
-          </View>
-        </ScrollView>
-
-        <View style={styles.footer}>
-          <TouchableOpacity
-            style={[styles.saveButton, loading && styles.saveButtonDisabled]}
-            onPress={handleSave}
-            disabled={loading}
-          >
-            {loading ? (
-              <Text style={styles.saveButtonText}>Création en cours...</Text>
-            ) : (
-              <>
-                <Feather name="check" size={20} color="#fff" />
-                <Text style={styles.saveButtonText}>Créer le matériau</Text>
-              </>
-            )}
-          </TouchableOpacity>
         </View>
-      </View>
-    </SafeAreaView>
+      </SafeAreaView>
+    </KeyboardAvoidingView>
   );
 }
 

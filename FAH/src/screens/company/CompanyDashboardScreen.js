@@ -1,11 +1,9 @@
 import React, { useState, useEffect } from "react";
 import {
-  SafeAreaView,
   View,
   Text,
   TextInput,
   TouchableOpacity,
-  FlatList,
   StyleSheet,
   Linking,
   ScrollView,
@@ -14,6 +12,7 @@ import {
 import { Feather } from "@expo/vector-icons";
 import { useLanguage } from "../../context/LanguageContext";
 import api from "../../services/api";
+import { SafeAreaView } from "react-native-safe-area-context";
 
 export default function CompanyDashboardScreen() {
   const { t, language } = useLanguage();
@@ -60,15 +59,6 @@ export default function CompanyDashboardScreen() {
     Linking.openURL("https://wa.me/212723073617");
   };
 
-  const renderOrder = ({ item }) => (
-    <View style={styles.orderCard}>
-      <Text style={styles.orderTitle}>{isArabic ? "طلب" : "Order"} #{item.id}</Text>
-      <Text style={styles.orderStatus}>
-        {isArabic ? "الحالة" : "Status"}: {item.status}
-      </Text>
-    </View>
-  );
-
   return (
     <SafeAreaView style={styles.container}>
       <ScrollView contentContainerStyle={styles.scroll}>
@@ -92,17 +82,14 @@ export default function CompanyDashboardScreen() {
           <TouchableOpacity style={styles.button} onPress={addProject}>
             <Text style={styles.buttonText}>{t("addProject")}</Text>
           </TouchableOpacity>
-          <FlatList
-            data={projects}
-            keyExtractor={(item) => item.id}
-            renderItem={({ item }) => (
-              <View style={styles.listItem}>
-                <Text style={styles.listText}>
-                  {item.name} - {item.progress}
-                </Text>
-              </View>
-            )}
-          />
+
+          {projects.map((item) => (
+            <View key={item.id} style={styles.listItem}>
+              <Text style={styles.listText}>
+                {item.name} - {item.progress}
+              </Text>
+            </View>
+          ))}
         </View>
 
         {/* Client Section */}
@@ -117,15 +104,12 @@ export default function CompanyDashboardScreen() {
           <TouchableOpacity style={styles.button} onPress={addClient}>
             <Text style={styles.buttonText}>{t("addClient")}</Text>
           </TouchableOpacity>
-          <FlatList
-            data={clients}
-            keyExtractor={(item) => item.id}
-            renderItem={({ item }) => (
-              <View style={styles.listItem}>
-                <Text style={styles.listText}>{item.name}</Text>
-              </View>
-            )}
-          />
+
+          {clients.map((item) => (
+            <View key={item.id} style={styles.listItem}>
+              <Text style={styles.listText}>{item.name}</Text>
+            </View>
+          ))}
         </View>
 
         {/* Orders Section */}
@@ -134,12 +118,14 @@ export default function CompanyDashboardScreen() {
           {loading ? (
             <ActivityIndicator size="large" color="#8B4513" />
           ) : (
-            <FlatList
-              data={orders}
-              keyExtractor={(item) => item.id}
-              renderItem={renderOrder}
-              contentContainerStyle={styles.list}
-            />
+            orders.map((item) => (
+              <View key={item.id} style={styles.orderCard}>
+                <Text style={styles.orderTitle}>{isArabic ? "طلب" : "Order"} #{item.id}</Text>
+                <Text style={styles.orderStatus}>
+                  {isArabic ? "الحالة" : "Status"}: {item.status}
+                </Text>
+              </View>
+            ))
           )}
         </View>
 
@@ -224,13 +210,6 @@ const styles = StyleSheet.create({
     backgroundColor: "#f5f5f5",
     borderRadius: 6,
     marginBottom: 5,
-  },
-  payText: {
-    color: "#fff",
-    fontWeight: "bold",
-  },
-  list: {
-    paddingBottom: 10,
   },
   orderCard: {
     backgroundColor: "#fff",
