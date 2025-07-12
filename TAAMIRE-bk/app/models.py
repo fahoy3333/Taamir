@@ -10,6 +10,9 @@ class Role(str, Enum):
     subadmin = "subadmin"
     contractor = "contractor"
     homeowner = "homeowner"
+    developpeur = "developpeur"
+    tachrone = "tachrone"
+    fournisseur = "fournisseur"
 
 
 class UserStatus(str, Enum):
@@ -60,6 +63,8 @@ class PasswordResetRequest(BaseModel):
 class UserBase(BaseModel):
     name: str
     phone_number: str
+    service_choice: Optional[int] = None  # 1300 or 500
+    selected_tachrone: Optional[str] = None
 
 
 class UserCreate(UserBase):
@@ -71,6 +76,8 @@ class UserUpdate(BaseModel):
     name_fr: Optional[str] = None
     phone_number: Optional[str] = None
     password: Optional[str] = None
+    service_choice: Optional[int] = None
+    selected_tachrone: Optional[str] = None
 
 
 class UserResponse(UserBase):
@@ -204,6 +211,9 @@ ROLE_PERMISSIONS = {
     "homeowner": UserRolePermissions(
         create=False, read=True, update=False, delete=False
     ),
+    "developpeur": UserRolePermissions(create=True, read=True, update=True, delete=False),
+    "tachrone": UserRolePermissions(create=True, read=True, update=True, delete=False),
+    "fournisseur": UserRolePermissions(create=True, read=True, update=True, delete=False),
 }
 
 

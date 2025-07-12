@@ -33,7 +33,16 @@ async def register_user(user_data: dict = Body(...)):
 
     try:
         # Validate role and set default role
-        allowed_roles = ["user", "company", "subadmin", "admin", "owner"]  # ✅ Include 'owner' role
+        allowed_roles = [
+            "user",
+            "company",
+            "subadmin",
+            "admin",
+            "owner",
+            "developpeur",
+            "tachrone",
+            "fournisseur",
+        ]
         role = user_data.get("role", "user")
         if role not in allowed_roles:
             raise HTTPException(
