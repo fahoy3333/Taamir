@@ -1,4 +1,5 @@
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, HTTPException, Query
+from bson import ObjectId
 from app.database import products_col, companies_col, technicians_col, categories_col
 
 router = APIRouter(tags=["Recommendations"])
@@ -47,6 +48,46 @@ async def get_recommendations(payload: dict):
 
     return {
         "property_type": property_type,
+        "products": products,
+        "companies": companies,
+        "technicians": techs,
+    }
+
+
+@router.get("/")
+async def recommend_get(type: str = Query(...), budget: float = Query(...)):
+    try:
+        b = float(budget)
+    except ValueError:
+        raise HTTPException(status_code=400, detail="Invalid budget")
+
+    products = []
+    cursor = products_col.find({"price": {"$lte": b}}).limit(5)
+    supplier_ids = set()
+    async for prod in cursor:
+        supplier_ids.add(prod["company_id"])
+        prod["id"] = str(prod["_id"])
+        prod.pop("_id", None)
+        products.append(prod)
+
+    companies = []
+    if supplier_ids:
+        ids = [ObjectId(cid) if isinstance(cid, str) else cid for cid in supplier_ids]
+        cursor = companies_col.find({"_id": {"$in": ids}})
+        async for comp in cursor:
+            comp["id"] = str(comp["_id"])
+            comp.pop("_id", None)
+            companies.append(comp)
+
+    techs = []
+    async for tech in technicians_col.find().limit(5):
+        tech["id"] = str(tech["_id"])
+        tech.pop("_id", None)
+        techs.append(tech)
+
+    return {
+        "type": type,
+        "budget": b,
         "products": products,
         "companies": companies,
         "technicians": techs,
