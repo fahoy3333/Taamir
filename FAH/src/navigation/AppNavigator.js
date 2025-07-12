@@ -22,6 +22,8 @@ import EditProductScreen from "../screens/admin/products/EditProductScreen";
 import CategoryScreen from "../screens/main/CategoryProductsScreen";
 import CompanyProductsScreen from "../screens/company/CompanyProductsScreen";
 import CompanyDashboardScreen from "../screens/company/CompanyDashboardScreen";
+import DeveloppeurDashboardScreen from "../screens/developpeur/DeveloppeurDashboardScreen";
+import TachroneDashboardScreen from "../screens/tachrone/TachroneDashboardScreen";
 import ProductListScreen from "../screens/product/ProductListScreen";
 import EditProfileScreen from "../screens/profile/EditProfileScreen";
 import UpdateProfileDetailScreen from "../screens/profile/UpdateProfileDetailScreen"; // Import UpdateProfileDetailScreen
@@ -53,7 +55,22 @@ export default function AppNavigator() {
       } else if (user?.status === "pending") {
         setInitialRoute("PendingApproval");
       } else {
-        setInitialRoute("MainTabs"); // Reflect updated user state
+        switch (user?.role) {
+          case "admin":
+            setInitialRoute("AdminNavigator");
+            break;
+          case "fournisseur":
+            setInitialRoute("CompanyDashboard");
+            break;
+          case "developpeur":
+            setInitialRoute("DeveloppeurDashboard");
+            break;
+          case "tachrone":
+            setInitialRoute("TachroneDashboard");
+            break;
+          default:
+            setInitialRoute("MainTabs");
+        }
       }
     }
   }, [loading, isAuthenticated, user]); // Re-run when `user` changes
@@ -96,6 +113,16 @@ export default function AppNavigator() {
         name="CompanyDashboard"
         component={CompanyDashboardScreen}
         options={{ title: t("dashboard") }}
+      />
+      <Stack.Screen
+        name="DeveloppeurDashboard"
+        component={DeveloppeurDashboardScreen}
+        options={{ title: "Tableau de bord" }}
+      />
+      <Stack.Screen
+        name="TachroneDashboard"
+        component={TachroneDashboardScreen}
+        options={{ title: "Tableau de bord" }}
       />
       <Stack.Screen
         name="Products"
