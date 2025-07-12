@@ -44,6 +44,9 @@ const translations = {
     homeownerDesc: "Je cherche des matériaux pour ma construction",
     contractor: "Entrepreneur",
     contractorDesc: "Je suis un professionnel du bâtiment",
+    developpeur: "Développeur immobilier",
+    tachrone: "Tachrone",
+    fournisseur: "Fournisseur",
   },
   ar: {
     appName: "تعمير",
@@ -80,6 +83,9 @@ const translations = {
     homeownerDesc: "أبحث عن مواد لبناء منزلي",
     contractor: "مقاول",
     contractorDesc: "أنا محترف في مجال البناء",
+    developpeur: "مطوّر عقاري",
+    tachrone: "تاشرون",
+    fournisseur: "مورد",
   },
 };
 
