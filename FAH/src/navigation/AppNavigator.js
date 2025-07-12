@@ -25,6 +25,7 @@ import CompanyDashboardScreen from "../screens/company/CompanyDashboardScreen";
 import ProductListScreen from "../screens/product/ProductListScreen";
 import EditProfileScreen from "../screens/profile/EditProfileScreen";
 import UpdateProfileDetailScreen from "../screens/profile/UpdateProfileDetailScreen"; // Import UpdateProfileDetailScreen
+import ServiceChoiceScreen from "../screens/main/ServiceChoiceScreen";
 
 // Bottom Tabs
 import BottomTabs from "./MainTabs";
@@ -144,6 +145,11 @@ export default function AppNavigator() {
         name="UpdateProfileDetailScreen"
         component={UpdateProfileDetailScreen}
         options={{ title: "Mise à jour du profil" }}
+      />
+      <Stack.Screen
+        name="ServiceChoice"
+        component={ServiceChoiceScreen}
+        options={{ title: "Choix du service" }}
       />
 
       {/* Restricted Screens for unauthorized users */}

@@ -26,26 +26,19 @@ import countryCodes from "../../utils/countryCodes";
 
 const roles = [
   {
-    key: "owner",
-    title: {
-      fr: "Propriétaire",
-      ar: "مالك منزل",
-    },
-    description: {
-      fr: "Je suis un particulier à la recherche de matériaux pour construire ou rénover.",
-      ar: "أبحث عن مواد لبناء منزلي.",
-    },
+    key: "developpeur",
+    title: { fr: "Développeur immobilier", ar: "Développeur" },
+    description: { fr: "Je possède ou gère des projets immobiliers.", ar: "" },
   },
   {
-    key: "company",
-    title: {
-      fr: "Entreprise de construction",
-      ar: "شركة بناء",
-    },
-    description: {
-      fr: "Nous sommes une société spécialisée dans les travaux de construction.",
-      ar: "نحن شركة متخصصة في أعمال البناء.",
-    },
+    key: "tachrone",
+    title: { fr: "Tachrone", ar: "Tachrone" },
+    description: { fr: "Entreprise chargée des travaux de construction.", ar: "" },
+  },
+  {
+    key: "fournisseur",
+    title: { fr: "Fournisseur", ar: "Fournisseur" },
+    description: { fr: "Je vends des matériaux de construction ou de rénovation.", ar: "" },
   },
 ];
 
@@ -84,10 +77,7 @@ export default function SignupScreen() {
         name_ar: fullName,
         name_fr: fullName,
       };
-      if (role === "owner") {
-        data.company = "TACHRONE";
-      }
-      if (role === "company" && companyName) {
+      if (role === "fournisseur" && companyName) {
         data.company_name = companyName;
       }
 
@@ -197,7 +187,13 @@ export default function SignupScreen() {
                   }}
                 >
                   <Feather
-                    name={role.key === "owner" ? "home" : "briefcase"}
+                    name={
+                      role.key === "developpeur"
+                        ? "home"
+                        : role.key === "fournisseur"
+                        ? "package"
+                        : "briefcase"
+                    }
                     size={24}
                     color={userType === role.key ? "#fff" : "#8B4513"}
                   />
@@ -221,7 +217,7 @@ export default function SignupScreen() {
               ))}
             </View>
 
-            {userType === "company" && (
+            {userType === "fournisseur" && (
               <View style={styles.inputContainer}>
                 <Feather
                   name="briefcase"

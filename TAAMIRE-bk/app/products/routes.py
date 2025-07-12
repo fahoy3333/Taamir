@@ -178,6 +178,27 @@ async def get_products_by_company_and_category(company_id: str, category_id: str
     except Exception as e:
         raise HTTPException(status_code=500, detail="Error fetching products")
 
+
+@router.get("/catalogue/{supplier_id}")
+async def get_supplier_catalogue(supplier_id: str):
+    """Return all products for a given supplier."""
+    try:
+        supplier_oid = ObjectId(supplier_id)
+    except Exception:
+        raise HTTPException(status_code=400, detail="Invalid supplier ID")
+
+    products = []
+    cursor = products_col.find({"company_id": supplier_oid})
+    async for product in cursor:
+        product["id"] = str(product["_id"])
+        product.pop("_id", None)
+        if isinstance(product.get("category_id"), ObjectId):
+            product["category_id"] = str(product["category_id"])
+        product["company_id"] = str(product["company_id"])
+        products.append(product)
+
+    return {"supplier_id": supplier_id, "products": products}
+
 def serialize_mongo_document(doc: dict, extra_ids: list = []) -> dict:
     doc["id"] = str(doc["_id"])
     doc.pop("_id", None)

@@ -76,7 +76,15 @@ const api = {
           throw new Error("Phone number, password, and role are required");
         }
 
-        const allowedRoles = ["user", "company", "admin", "subadmin"]; // ✅ Ensure all valid roles are allowed
+        const allowedRoles = [
+          "user",
+          "company",
+          "admin",
+          "subadmin",
+          "developpeur",
+          "tachrone",
+          "fournisseur",
+        ];
         if (!allowedRoles.includes(data.role)) {
           console.warn(
             "⚠️ Role not allowed by frontend, skipping validation..."
@@ -359,6 +367,15 @@ const api = {
           "❌ Error fetching products by company and category:",
           error.message
         );
+        return [];
+      }
+    },
+    getCatalogue: async (supplierId) => {
+      try {
+        const response = await apiClient.get(`/products/catalogue/${supplierId}`);
+        return response.products || [];
+      } catch (error) {
+        console.error("❌ Erreur lors du chargement du catalogue:", error.message);
         return [];
       }
     },

@@ -214,6 +214,10 @@ export const AuthProvider = ({ children }) => {
     isDeveloper: user?.role === "developpeur",
     isTachrone: user?.role === "tachrone",
     isSupplier: user?.role === "fournisseur",
+    isCompany: user?.role === "fournisseur",
+    isDeveloppeur: user?.role === "developpeur",
+    isTachrone: user?.role === "tachrone",
+    isFournisseur: user?.role === "fournisseur",
     isPending: user?.status === "pending",
   };
 

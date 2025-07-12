@@ -12,6 +12,8 @@ const Tab = createBottomTabNavigator();
 export default function BottomTabs() {
   const { isSupplier } = useAuth();
 
+  const { isFournisseur } = useAuth();
+
   return (
     <Tab.Navigator
       screenOptions={({ route }) => ({
@@ -46,6 +48,7 @@ export default function BottomTabs() {
       />
       */}
       {isSupplier && (
+      {isFournisseur && (
         <Tab.Screen
           name="Dashboard"
           component={CompanyDashboardScreen}
