@@ -8,8 +8,9 @@ from datetime import datetime
 class Role(str, Enum):
     admin = "admin"
     subadmin = "subadmin"
-    contractor = "contractor"
-    homeowner = "homeowner"
+    developpeur = "developpeur"
+    tachrone = "tachrone"
+    fournisseur = "fournisseur"
 
 
 class UserStatus(str, Enum):
@@ -198,12 +199,9 @@ class UserRolePermissions(BaseModel):
 ROLE_PERMISSIONS = {
     "admin": UserRolePermissions(create=True, read=True, update=True, delete=True),
     "subadmin": UserRolePermissions(create=True, read=True, update=True, delete=False),
-    "contractor": UserRolePermissions(
-        create=True, read=True, update=True, delete=False
-    ),
-    "homeowner": UserRolePermissions(
-        create=False, read=True, update=False, delete=False
-    ),
+    "developpeur": UserRolePermissions(create=True, read=True, update=True, delete=False),
+    "tachrone": UserRolePermissions(create=True, read=True, update=True, delete=False),
+    "fournisseur": UserRolePermissions(create=True, read=True, update=True, delete=True),
 }
 
 

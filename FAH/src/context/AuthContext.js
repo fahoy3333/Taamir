@@ -211,7 +211,9 @@ export const AuthProvider = ({ children }) => {
     isAuthenticated: !!authTokens,
     isAdmin: user?.role === "admin",
     isSubadmin: user?.role === "subadmin",
-    isCompany: user?.role === "company",
+    isDeveloper: user?.role === "developpeur",
+    isTachrone: user?.role === "tachrone",
+    isSupplier: user?.role === "fournisseur",
     isPending: user?.status === "pending",
   };
 
