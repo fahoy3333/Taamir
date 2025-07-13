@@ -92,3 +92,27 @@ async def recommend_get(type: str = Query(...), budget: float = Query(...)):
         "companies": companies,
         "technicians": techs,
     }
+
+
+@router.post("/recommendation")
+async def simple_recommend(data: dict):
+    """Return products and a tachrone suggestion based on budget."""
+    try:
+        budget = float(data.get("budget", 0))
+    except ValueError:
+        raise HTTPException(status_code=400, detail="Invalid budget")
+
+    products = []
+    cursor = products_col.find({"price": {"$lte": budget}}).limit(5)
+    async for prod in cursor:
+        prod["id"] = str(prod["_id"])
+        prod.pop("_id", None)
+        products.append(prod)
+
+    tachrone = await technicians_col.find_one()
+    if tachrone:
+        tachrone["id"] = str(tachrone.pop("_id"))
+    return {
+        "recommended_products": products,
+        "tachrone_company": tachrone or {},
+    }

@@ -141,6 +141,16 @@ export default function ProfileScreen() {
           </TouchableOpacity>
         </View>
 
+        <View style={styles.section}>
+          <Text style={styles.sectionTitle}>{isArabic ? "تتبع الطلبات" : "Track Orders"}</Text>
+          <Text style={styles.sectionText}>{isArabic ? "قريباً" : "Bientôt disponible"}</Text>
+        </View>
+
+        <View style={styles.section}>
+          <Text style={styles.sectionTitle}>{isArabic ? "تتبع الأشغال" : "Track Construction Work"}</Text>
+          <Text style={styles.sectionText}>{isArabic ? "قريباً" : "Bientôt disponible"}</Text>
+        </View>
+
         <TouchableOpacity
           style={styles.downloadButton}
           onPress={handleShowPrivacyPolicy}
@@ -284,6 +294,11 @@ const styles = StyleSheet.create({
     fontWeight: "bold",
     color: "#8B4513",
     padding: 15,
+  },
+  sectionText: {
+    paddingHorizontal: 15,
+    color: "#594039",
+    marginBottom: 10,
   },
   logoutButton: {
     marginTop: 10,

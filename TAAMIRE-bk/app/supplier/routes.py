@@ -1,7 +1,7 @@
 from fastapi import APIRouter, Depends
 from bson import ObjectId
 from datetime import datetime
-from app.database import products_col, users_col
+from app.database import products_col, users_col, categories_col
 from app.deps import get_current_user
 
 router = APIRouter(prefix="/supplier", tags=["Supplier"])
@@ -12,6 +12,39 @@ async def add_product(product: dict, current_user: dict = Depends(get_current_us
     product["created_at"] = datetime.utcnow()
     result = await products_col.insert_one(product)
     return {"id": str(result.inserted_id)}
+
+
+@router.post("/products/smart-classify")
+async def smart_classify(product: dict, current_user: dict = Depends(get_current_user)):
+    """Create product and guess its category based on name/description."""
+    text = f"{product.get('name', '')} {product.get('description', '')}".lower()
+    mapping = {
+        "plomb": "Plomberie",
+        "électric": "Électricité",
+        "carrel": "Carrelage",
+    }
+    category_name = None
+    for key, val in mapping.items():
+        if key in text:
+            category_name = val
+            break
+    if not category_name:
+        category_name = "Autre"
+
+    category = await categories_col.find_one({"name_fr": {"$regex": category_name, "$options": "i"}})
+    if not category:
+        cat_doc = {"name_fr": category_name, "name_ar": category_name, "created_at": datetime.utcnow()}
+        result_cat = await categories_col.insert_one(cat_doc)
+        category_id = result_cat.inserted_id
+    else:
+        category_id = category["_id"]
+
+    product["category_id"] = category_id
+    product["supplier_id"] = current_user["_id"]
+    product["company_id"] = current_user["_id"]
+    product["created_at"] = datetime.utcnow()
+    result = await products_col.insert_one(product)
+    return {"id": str(result.inserted_id), "category_id": str(category_id)}
 
 @router.put("/products/{product_id}")
 async def update_product(product_id: str, updates: dict, current_user: dict = Depends(get_current_user)):
