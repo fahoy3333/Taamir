@@ -10,8 +10,6 @@ import CompanyDashboardScreen from "../screens/company/CompanyDashboardScreen";
 const Tab = createBottomTabNavigator();
 
 export default function BottomTabs() {
-  const { isSupplier } = useAuth();
-
   const { isFournisseur } = useAuth();
 
   return (
@@ -47,7 +45,6 @@ export default function BottomTabs() {
         options={{ title: "Conseils" }}
       />
       */}
-      {isSupplier && (
       {isFournisseur && (
         <Tab.Screen
           name="Dashboard"

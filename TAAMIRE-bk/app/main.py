@@ -13,9 +13,6 @@ from app.companies.routes import admin_router as admin_companies_router  # ✅ A
 from app.users.routes import users_router  # ✅ Import the users router
 from app.technicians.routes import router as technicians_router
 from app.recommendations.routes import router as recommendations_router
-from app.developer.routes import router as developer_router
-from app.tachrone.routes import router as tachrone_router
-from app.supplier.routes import router as supplier_router
 from app.orders.routes import router as orders_router  # Import the orders router
 from app.users.routes import users_router as users_router  # ✅ Import the users router
 
@@ -94,16 +91,6 @@ logger.info("✅ Technicians router loaded at /technicians")
 # Recommendations
 app.include_router(recommendations_router, prefix="/recommendations", tags=["Recommendations"])
 logger.info("✅ Recommendations router loaded at /recommendations")
-
-# Role-based routers
-app.include_router(developer_router)
-logger.info("✅ Developer router loaded")
-
-app.include_router(tachrone_router)
-logger.info("✅ Tachrone router loaded")
-
-app.include_router(supplier_router)
-logger.info("✅ Supplier router loaded")
 
 # MongoDB connection check
 @app.on_event("startup")
