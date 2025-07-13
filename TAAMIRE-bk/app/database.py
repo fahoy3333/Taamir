@@ -18,3 +18,4 @@ verification_codes_col = db.verification_codes  # Collection pour stocker les OT
 companies_col = db.companies  # Collection pour stocker les entreprises
 orders_col = db.orders  # Collection pour stocker les commandes
 technicians_col = db.technicians  # Collection pour stocker les techniciens
+tachrone_work_col = db.tachrone_work  # Avancement des chantiers

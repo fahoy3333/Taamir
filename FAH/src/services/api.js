@@ -379,6 +379,14 @@ const api = {
         return [];
       }
     },
+    smartClassify: async (data) => {
+      try {
+        return await apiClient.post('/products/smart-classify', data);
+      } catch (error) {
+        console.error('❌ Smart classify error:', error.message);
+        throw error;
+      }
+    },
   },
 
   companies: {
@@ -441,6 +449,25 @@ const api = {
         return response;
       } catch (error) {
         console.error("❌ Failed to fetch recommendations:", error.message);
+        throw error;
+      }
+    },
+    submit: async (data) => {
+      try {
+        const response = await apiClient.post("/recommendation", data);
+        return response;
+      } catch (error) {
+        console.error("❌ Failed to get recommendation:", error.message);
+        throw error;
+      }
+    },
+  },
+  tachrone: {
+    updateWork: async (data) => {
+      try {
+        return await apiClient.post("/tachrone/update-work", data);
+      } catch (error) {
+        console.error("❌ Failed to update work:", error.message);
         throw error;
       }
     },

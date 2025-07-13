@@ -9,6 +9,7 @@ import ServiceSelectionScreen from '../screens/developer/ServiceSelectionScreen'
 import PaymentMethodsScreen from '../screens/developer/PaymentMethodsScreen';
 import ProjectTrackingScreen from '../screens/developer/ProjectTrackingScreen';
 import DeveloperProfileScreen from '../screens/developer/DeveloperProfileScreen';
+import RecommendationTab from '../screens/developer/RecommendationTab';
 
 const Stack = createStackNavigator();
 
@@ -22,6 +23,7 @@ export default function DeveloperNavigator() {
       <Stack.Screen name="Service" component={ServiceSelectionScreen} />
       <Stack.Screen name="Paiement" component={PaymentMethodsScreen} />
       <Stack.Screen name="Suivi" component={ProjectTrackingScreen} />
+      <Stack.Screen name="Recommandation" component={RecommendationTab} />
       <Stack.Screen name="Profil" component={DeveloperProfileScreen} />
     </Stack.Navigator>
   );

@@ -54,6 +54,8 @@ export default function SignupScreen() {
   const [confirmPassword, setConfirmPassword] = useState("");
   const [userType, setUserType] = useState("");
   const [companyName, setCompanyName] = useState("");
+  const [developerSubType, setDeveloperSubType] = useState("");
+  const [ice, setIce] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const [isCountryModalVisible, setIsCountryModalVisible] = useState(false);
   const [role, setRole] = useState("user");
@@ -79,6 +81,13 @@ export default function SignupScreen() {
       };
       if (role === "fournisseur" && companyName) {
         data.company_name = companyName;
+      }
+      if (role === "developpeur") {
+        data.subType = developerSubType;
+        if (developerSubType === "entreprise") {
+          if (companyName) data.company_name = companyName;
+          if (ice) data.ice = ice;
+        }
       }
 
       console.log("📤 Sending registration data:", data);
@@ -174,18 +183,21 @@ export default function SignupScreen() {
             </Text>
 
             <View style={styles.userTypeContainer}>
-              {roles.map((role) => (
-                <TouchableOpacity
-                  key={role.key}
-                  style={[
-                    styles.userTypeButton,
-                    userType === role.key && styles.selectedUserType,
-                  ]}
-                  onPress={() => {
-                    setUserType(role.key);
-                    setRole(role.key);
-                  }}
-                >
+            {roles.map((role) => (
+              <TouchableOpacity
+                key={role.key}
+                style={[
+                  styles.userTypeButton,
+                  userType === role.key && styles.selectedUserType,
+                ]}
+                onPress={() => {
+                  setUserType(role.key);
+                  setRole(role.key);
+                  if (role.key !== "developpeur") {
+                    setDeveloperSubType("");
+                  }
+                }}
+              >
                   <Feather
                     name={
                       role.key === "developpeur"
@@ -217,7 +229,44 @@ export default function SignupScreen() {
               ))}
             </View>
 
-            {userType === "fournisseur" && (
+            {userType === "developpeur" && (
+              <View style={styles.subTypeContainer}>
+                <TouchableOpacity
+                  style={[
+                    styles.subTypeButton,
+                    developerSubType === "entreprise" && styles.selectedSubType,
+                  ]}
+                  onPress={() => setDeveloperSubType("entreprise")}
+                >
+                  <Text
+                    style={[
+                      styles.subTypeText,
+                      developerSubType === "entreprise" && styles.selectedSubTypeText,
+                    ]}
+                  >
+                    {isArabic ? "شركة" : "Entreprise"}
+                  </Text>
+                </TouchableOpacity>
+                <TouchableOpacity
+                  style={[
+                    styles.subTypeButton,
+                    developerSubType === "particulier" && styles.selectedSubType,
+                  ]}
+                  onPress={() => setDeveloperSubType("particulier")}
+                >
+                  <Text
+                    style={[
+                      styles.subTypeText,
+                      developerSubType === "particulier" && styles.selectedSubTypeText,
+                    ]}
+                  >
+                    {isArabic ? "فرد" : "Particulier"}
+                  </Text>
+                </TouchableOpacity>
+              </View>
+            )}
+
+            {(userType === "fournisseur" || (userType === "developpeur" && developerSubType === "entreprise")) && (
               <View style={styles.inputContainer}>
                 <Feather
                   name="briefcase"
@@ -230,6 +279,23 @@ export default function SignupScreen() {
                   placeholder={isArabic ? "اسم الشركة" : "Nom de l'entreprise"}
                   value={companyName}
                   onChangeText={setCompanyName}
+                />
+              </View>
+            )}
+
+            {userType === "developpeur" && developerSubType === "entreprise" && (
+              <View style={styles.inputContainer}>
+                <Feather
+                  name="hash"
+                  size={20}
+                  color="#666"
+                  style={styles.inputIcon}
+                />
+                <TextInput
+                  style={[styles.input, { textAlign }]}
+                  placeholder={isArabic ? "ICE" : "ICE"}
+                  value={ice}
+                  onChangeText={setIce}
                 />
               </View>
             )}
@@ -594,5 +660,28 @@ const styles = StyleSheet.create({
     color: "#fff",
     fontSize: 16,
     fontWeight: "bold",
+  },
+  subTypeContainer: {
+    flexDirection: "row",
+    justifyContent: "space-around",
+    marginBottom: 15,
+  },
+  subTypeButton: {
+    flex: 1,
+    padding: 10,
+    marginHorizontal: 5,
+    borderRadius: 10,
+    borderWidth: 1,
+    borderColor: "#8B4513",
+  },
+  selectedSubType: {
+    backgroundColor: "#8B4513",
+  },
+  subTypeText: {
+    textAlign: "center",
+    color: "#8B4513",
+  },
+  selectedSubTypeText: {
+    color: "#fff",
   },
 });
