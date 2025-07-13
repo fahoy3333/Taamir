@@ -31,6 +31,9 @@ import ServiceChoiceScreen from "../screens/main/ServiceChoiceScreen";
 
 // Bottom Tabs
 import BottomTabs from "./MainTabs";
+import DeveloperNavigator from "./DeveloperNavigator";
+import TachroneNavigator from "./TachroneNavigator";
+import SupplierNavigator from "./SupplierNavigator";
 
 // Admin Navigator
 import AdminNavigator from "../navigation/AdminNavigator";
@@ -54,6 +57,17 @@ export default function AppNavigator() {
         setInitialRoute("Welcome");
       } else if (user?.status === "pending") {
         setInitialRoute("PendingApproval");
+      } else if (user?.role === "developpeur") {
+        setInitialRoute("DeveloperNavigator");
+      } else if (user?.role === "tachrone") {
+        setInitialRoute("TachroneNavigator");
+      } else if (user?.role === "fournisseur") {
+        setInitialRoute("SupplierNavigator");
+      } else {
+        setInitialRoute("MainTabs");
+      }
+    }
+=======
       } else {
         switch (user?.role) {
           case "admin":
@@ -99,6 +113,9 @@ export default function AppNavigator() {
 
       {/* Main Screens for authenticated users */}
       <Stack.Screen name="MainTabs" component={BottomTabs} />
+      <Stack.Screen name="DeveloperNavigator" component={DeveloperNavigator} />
+      <Stack.Screen name="TachroneNavigator" component={TachroneNavigator} />
+      <Stack.Screen name="SupplierNavigator" component={SupplierNavigator} />
       <Stack.Screen
         name="HomeScreen"
         component={HomeScreen}

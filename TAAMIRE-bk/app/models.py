@@ -205,6 +205,13 @@ class UserRolePermissions(BaseModel):
 ROLE_PERMISSIONS = {
     "admin": UserRolePermissions(create=True, read=True, update=True, delete=True),
     "subadmin": UserRolePermissions(create=True, read=True, update=True, delete=False),
+    "developpeur": UserRolePermissions(create=True, read=True, update=True, delete=False),
+    "tachrone": UserRolePermissions(create=True, read=True, update=True, delete=False),
+    "fournisseur": UserRolePermissions(create=True, read=True, update=True, delete=True),
+=======
+ROLE_PERMISSIONS = {
+    "admin": UserRolePermissions(create=True, read=True, update=True, delete=True),
+    "subadmin": UserRolePermissions(create=True, read=True, update=True, delete=False),
     "contractor": UserRolePermissions(
         create=True, read=True, update=True, delete=False
     ),
