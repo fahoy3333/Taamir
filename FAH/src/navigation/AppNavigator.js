@@ -26,6 +26,7 @@ import ProductListScreen from "../screens/product/ProductListScreen";
 import EditProfileScreen from "../screens/profile/EditProfileScreen";
 import UpdateProfileDetailScreen from "../screens/profile/UpdateProfileDetailScreen"; // Import UpdateProfileDetailScreen
 import ProjectTrackerScreen from "../screens/company/ProjectTrackerScreen";
+import ClientProjectsScreen from "../screens/main/ClientProjectScreen";
 
 // Bottom Tabs
 import BottomTabs from "./MainTabs";
@@ -133,6 +134,11 @@ export default function AppNavigator() {
         options={{
           title: isArabic ? "تعديل الملف الشخصي" : "Modifier le profil",
         }}
+      />
+      <Stack.Screen
+        name="ClientProjectsScreen"
+        component={ClientProjectsScreen}
+        options={{ title: t("clientProjects") }}
       />
       <Stack.Screen
         name="UpdateProfileDetailScreen"

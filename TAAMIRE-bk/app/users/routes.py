@@ -191,6 +191,7 @@ async def get_user_by_phone(
     phone: str = Query(..., description="Phone number to search"),
     current_user: dict = Depends(get_current_user)
 ):
+    print("👤 Current user in /me/by-phone:", current_user)
     if current_user["role"] not in ["company", "Super Admin"]:
         raise HTTPException(status_code=403, detail="Unauthorized")
 
@@ -205,13 +206,13 @@ async def get_user_by_phone(
         "role": user.get("role"),
     }
 # User view linked projects
-@users_router.get("/users/{user_id}/projects", response_model=List[ProjectResponse])
+@users_router.get("/{user_id}/client_projects", response_model=List[ProjectResponse])
 async def get_projects_for_user(user_id: str, current_user: dict = Depends(get_current_user)):
-    if current_user["role"] != "homeowner" and current_user["role"] != "admin":
+    if current_user["role"] != "owner" and current_user["role"] != "admin":
         raise HTTPException(status_code=403, detail="Unauthorized")
 
     # A client can only view their own projects
-    if current_user["role"] == "homeowner" and str(current_user["_id"]) != user_id:
+    if current_user["role"] == "owner" and str(current_user["_id"]) != user_id:
         raise HTTPException(status_code=403, detail="You can only view your own projects.")
 
     return await get_projects_by_user(user_id)
@@ -243,6 +244,7 @@ async def create_project_for_self(
 
 @users_router.get("/me/projects", response_model=List[ProjectResponse])
 async def get_own_projects(current_user: dict = Depends(get_current_user)):
+    print("👤 Current user in /me/projects:", current_user)
     if current_user["role"] != "company":
         raise HTTPException(status_code=403, detail="Only company users can view their projects.")
 
