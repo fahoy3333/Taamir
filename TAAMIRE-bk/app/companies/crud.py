@@ -2,8 +2,8 @@ from datetime import datetime
 from bson import ObjectId
 from fastapi import HTTPException
 
-from app.database import companies_col
-from app.models import CompanyCreate, CompanyUpdate
+from app.database import companies_col, projects_col
+from app.models import CompanyCreate, CompanyUpdate, ProjectCreate
 
 
 async def create_company(data: CompanyCreate, owner_id=None):

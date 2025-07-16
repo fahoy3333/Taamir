@@ -1,178 +1,182 @@
-import React, { useState, useEffect } from "react";
+import { useState, useCallback } from "react";
 import {
   View,
   Text,
   TextInput,
   TouchableOpacity,
   StyleSheet,
-  Linking,
-  ScrollView,
-  ActivityIndicator,
+  FlatList,
+  KeyboardAvoidingView,
+  Platform,
+  Alert,
 } from "react-native";
-import { Feather } from "@expo/vector-icons";
-import { useLanguage } from "../../context/LanguageContext";
-import api from "../../services/api";
+import { useNavigation, useFocusEffect } from "@react-navigation/native";
 import { SafeAreaView } from "react-native-safe-area-context";
+import { useLanguage } from "../../context/LanguageContext";
+import { format } from "date-fns";
+import api from "../../services/api";
 
 export default function CompanyDashboardScreen() {
-  const { t, language } = useLanguage();
-  const isArabic = language === "ar";
+  const navigation = useNavigation();
+  const { t } = useLanguage();
 
-  const [projects, setProjects] = useState([]);
   const [projectName, setProjectName] = useState("");
-  const [projectProgress, setProjectProgress] = useState("");
-
-  const [clients, setClients] = useState([]);
   const [clientName, setClientName] = useState("");
+  const [clientPhone, setClientPhone] = useState("");
+  const [projects, setProjects] = useState([]);
 
-  const [orders, setOrders] = useState([]);
-  const [loading, setLoading] = useState(true);
+  useFocusEffect(
+    useCallback(() => {
+      fetchProjects();
+    }, [])
+  );
 
-  useEffect(() => {
-    const fetchOrders = async () => {
-      try {
-        const data = await api.orders.getAll();
-        setOrders(Array.isArray(data) ? data : data?.orders || []);
-      } catch (error) {
-        console.error("Error fetching orders", error.message);
-      } finally {
-        setLoading(false);
+  const fetchProjects = async () => {
+    try {
+      const fetched = await api.companies.getCompanyProjects();
+      setProjects(fetched);
+    } catch (error) {
+      console.error("Error fetching projects:", error.message);
+    }
+  };
+
+  const addProject = async () => {
+    if (!projectName.trim() || !clientName.trim() || !clientPhone.trim()) return;
+
+    try {
+      const matchedUser = await api.companies.getUserByPhone(clientPhone.trim());
+
+      if (!matchedUser?.data) {
+        Alert.alert("Erreur", "Aucun utilisateur trouvé avec ce numéro de téléphone.");
+        return;
       }
-    };
-    fetchOrders();
-  }, []);
 
-  const addProject = () => {
-    if (!projectName.trim()) return;
-    setProjects([...projects, { id: Date.now().toString(), name: projectName, progress: projectProgress }]);
-    setProjectName("");
-    setProjectProgress("");
+      const today = new Date();
+      const milestoneDates = [
+        today,
+        new Date(today.getTime() + 7 * 24 * 60 * 60 * 1000),
+        new Date(today.getTime() + 14 * 24 * 60 * 60 * 1000),
+      ];
+
+      const projectPayload = {
+        title: projectName,
+        client_name: clientName,
+        client_phone: clientPhone,
+        milestones: [
+          { title: "Kickoff Meeting", date: milestoneDates[0], done: false },
+          { title: "Development Phase", date: milestoneDates[1], done: false },
+          { title: "Delivery & Feedback", date: milestoneDates[2], done: false },
+        ],
+      };
+
+      const created = await api.companies.createProject(projectPayload);
+
+      setProjects((prev) => [...prev, created]);
+      setProjectName("");
+      setClientName("");
+      setClientPhone("");
+    } catch (error) {
+      console.error("Error creating project:", error.message);
+      Alert.alert("Erreur", "Impossible de créer le projet.");
+    }
   };
 
-  const addClient = () => {
-    if (!clientName.trim()) return;
-    setClients([...clients, { id: Date.now().toString(), name: clientName }]);
-    setClientName("");
+  const handleOpenProject = (project) => {
+    navigation.navigate("ProjectTrackerScreen", { project });
   };
 
-  const openWhatsApp = () => {
-    Linking.openURL("https://wa.me/212723073617");
-  };
+  const renderProjectCard = ({ item }) => (
+    <TouchableOpacity style={styles.projectCard} onPress={() => handleOpenProject(item)}>
+      <Text style={styles.projectName}>{item.title}</Text>
+      <Text style={styles.projectClient}>{t("client")}: {item.client_name}</Text>
+      <Text style={styles.projectPhone}>{t("phone")}: {item.client_phone}</Text>
+      <View style={styles.previewLine}>
+        {item.milestones.slice(0, 3).map((m, idx) => (
+          <View key={idx} style={[styles.milestoneBubble, m.done && styles.milestoneDone]}>
+            <Text style={[styles.dateText, m.done && styles.dateTextDone]}>
+              {format(new Date(m.date), "d")}
+            </Text>
+            <Text style={[styles.monthText, m.done && styles.dateTextDone]}>
+              {format(new Date(m.date), "MMM")}
+            </Text>
+          </View>
+        ))}
+        {item.milestones.length > 3 && <Text style={styles.moreMilestones}>...</Text>}
+      </View>
+    </TouchableOpacity>
+  );
 
   return (
     <SafeAreaView style={styles.container}>
-      <ScrollView contentContainerStyle={styles.scroll}>
-        <Text style={styles.title}>{t("companyDashboard")}</Text>
+      <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : "height"} style={{ flex: 1 }}>
+        <FlatList
+          data={projects}
+          keyExtractor={(item) => item.id}
+          renderItem={renderProjectCard}
+          ListHeaderComponent={
+            <View style={styles.scroll}>
+              <Text style={styles.title}>{t("companyDashboard")}</Text>
 
-        {/* Project Section */}
-        <View style={styles.section}>
-          <Text style={styles.sectionTitle}>{t("addProject")}</Text>
-          <TextInput
-            style={styles.input}
-            placeholder={t("projectName")}
-            value={projectName}
-            onChangeText={setProjectName}
-          />
-          <TextInput
-            style={styles.input}
-            placeholder={t("projectProgress")}
-            value={projectProgress}
-            onChangeText={setProjectProgress}
-          />
-          <TouchableOpacity style={styles.button} onPress={addProject}>
-            <Text style={styles.buttonText}>{t("addProject")}</Text>
-          </TouchableOpacity>
-
-          {projects.map((item) => (
-            <View key={item.id} style={styles.listItem}>
-              <Text style={styles.listText}>
-                {item.name} - {item.progress}
-              </Text>
-            </View>
-          ))}
-        </View>
-
-        {/* Client Section */}
-        <View style={styles.section}>
-          <Text style={styles.sectionTitle}>{t("clients")}</Text>
-          <TextInput
-            style={styles.input}
-            placeholder={t("clientName")}
-            value={clientName}
-            onChangeText={setClientName}
-          />
-          <TouchableOpacity style={styles.button} onPress={addClient}>
-            <Text style={styles.buttonText}>{t("addClient")}</Text>
-          </TouchableOpacity>
-
-          {clients.map((item) => (
-            <View key={item.id} style={styles.listItem}>
-              <Text style={styles.listText}>{item.name}</Text>
-            </View>
-          ))}
-        </View>
-
-        {/* Orders Section */}
-        <View style={styles.section}>
-          <Text style={styles.sectionTitle}>{isArabic ? "الطلبات" : "Orders"}</Text>
-          {loading ? (
-            <ActivityIndicator size="large" color="#8B4513" />
-          ) : (
-            orders.map((item) => (
-              <View key={item.id} style={styles.orderCard}>
-                <Text style={styles.orderTitle}>{isArabic ? "طلب" : "Order"} #{item.id}</Text>
-                <Text style={styles.orderStatus}>
-                  {isArabic ? "الحالة" : "Status"}: {item.status}
-                </Text>
+              <View style={styles.card}>
+                <Text style={styles.cardTitle}>{t("Créer un nouveau projet")}</Text>
+                <TextInput
+                  style={styles.input}
+                  placeholder={t("projectName")}
+                  value={projectName}
+                  onChangeText={setProjectName}
+                />
+                <TextInput
+                  style={styles.input}
+                  placeholder={t("clientName")}
+                  value={clientName}
+                  onChangeText={setClientName}
+                />
+                <TextInput
+                  style={styles.input}
+                  placeholder={t("Numéro de téléphone du client")}
+                  keyboardType="phone-pad"
+                  value={clientPhone}
+                  onChangeText={setClientPhone}
+                />
+                <TouchableOpacity style={styles.button} onPress={addProject}>
+                  <Text style={styles.buttonText}>{t("addProject")}</Text>
+                </TouchableOpacity>
               </View>
-            ))
-          )}
-        </View>
 
-        {/* WhatsApp Payment Button */}
-        <TouchableOpacity style={styles.payButton} onPress={openWhatsApp}>
-          <Feather name="message-circle" size={20} color="#fff" />
-          <Text style={[styles.buttonText, { marginLeft: 8 }]}>
-            {t("payViaWhatsapp") || (isArabic ? "الدفع عبر واتساب" : "Pay via WhatsApp")}
-          </Text>
-        </TouchableOpacity>
-      </ScrollView>
+              <Text style={styles.sectionTitle}>{t("Vos projets:")}</Text>
+              {projects.length === 0 && (
+                <Text style={styles.noProjects}>{t("Aucun projet pour le moment")}</Text>
+              )}
+            </View>
+          }
+          contentContainerStyle={styles.scroll}
+        />
+      </KeyboardAvoidingView>
     </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: "#FFF5EC",
-  },
-  scroll: {
-    padding: 20,
-    paddingBottom: 40,
-  },
+  container: { flex: 1, backgroundColor: "#FFF5EC" },
+  scroll: { padding: 20 },
   title: {
-    fontSize: 22,
+    fontSize: 24,
     fontWeight: "bold",
     color: "#8B4513",
-    marginBottom: 10,
+    marginBottom: 15,
   },
-  section: {
-    marginBottom: 20,
+  card: {
     backgroundColor: "#fff",
-    borderRadius: 10,
-    padding: 15,
+    borderRadius: 12,
+    padding: 16,
+    marginBottom: 30,
     shadowColor: "#000",
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.1,
     shadowRadius: 4,
     elevation: 2,
   },
-  sectionTitle: {
-    fontSize: 18,
-    fontWeight: "600",
-    marginBottom: 10,
-    color: "#8B4513",
-  },
+  cardTitle: { fontSize: 18, fontWeight: "600", marginBottom: 10, color: "#8B4513" },
   input: {
     borderWidth: 1,
     borderColor: "#ccc",
@@ -186,47 +190,53 @@ const styles = StyleSheet.create({
     padding: 12,
     borderRadius: 8,
     alignItems: "center",
-    marginBottom: 10,
+    marginTop: 5,
   },
-  payButton: {
-    flexDirection: "row",
-    backgroundColor: "#25D366",
-    padding: 15,
-    borderRadius: 8,
-    justifyContent: "center",
-    alignItems: "center",
-    marginBottom: 30,
-  },
-  buttonText: {
-    color: "#fff",
+  buttonText: { color: "#fff", fontWeight: "600" },
+  sectionTitle: {
+    fontSize: 20,
     fontWeight: "600",
-  },
-  listItem: {
-    paddingVertical: 8,
-  },
-  listText: {
-    color: "#333",
-    padding: 10,
-    backgroundColor: "#f5f5f5",
-    borderRadius: 6,
-    marginBottom: 5,
-  },
-  orderCard: {
-    backgroundColor: "#fff",
-    padding: 15,
-    borderRadius: 8,
     marginBottom: 10,
+    color: "#8B4513",
+    right: 20,
+  },
+  noProjects: {
+    color: "#777",
+    fontStyle: "italic",
+    textAlign: "center",
+    top: 100,
+  },
+  projectCard: {
+    backgroundColor: "#fff",
+    borderRadius: 10,
+    padding: 15,
+    marginBottom: 15,
     shadowColor: "#000",
     shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.1,
+    shadowOpacity: 0.08,
     shadowRadius: 3,
-    elevation: 2,
+    elevation: 1,
   },
-  orderTitle: {
-    fontWeight: "bold",
-    marginBottom: 5,
+  projectName: { fontSize: 18, fontWeight: "bold", color: "#8B4513", marginBottom: 5 },
+  projectClient: { fontSize: 14, color: "#444", marginBottom: 10 },
+  projectPhone: { fontSize: 13, color: "#666", marginBottom: 10 },
+  previewLine: { flexDirection: "row", alignItems: "center", gap: 6 },
+  milestoneBubble: {
+    width: 36,
+    height: 36,
+    borderRadius: 18,
+    borderWidth: 2,
+    borderColor: "#ccc",
+    justifyContent: "center",
+    alignItems: "center",
+    backgroundColor: "#fff",
   },
-  orderStatus: {
-    color: "#555",
+  milestoneDone: {
+    backgroundColor: "#4CAF50",
+    borderColor: "#4CAF50",
   },
+  dateText: { fontSize: 10, fontWeight: "bold", color: "#333" },
+  monthText: { fontSize: 8, color: "#333" },
+  dateTextDone: { color: "#fff" },
+  moreMilestones: { marginLeft: 8, color: "#999", fontSize: 18, fontWeight: "bold" },
 });

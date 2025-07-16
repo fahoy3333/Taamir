@@ -152,6 +152,44 @@ class CompanyResponse(BaseModel):
     name: str
     description: Optional[str] = None
 
+class UserMinimalResponse(BaseModel):
+    id: str
+    phone_number: str
+    name_fr: str
+    role: str
+
+# ==== PROJECT ====
+
+class MilestoneBase(BaseModel):
+    title: str
+    date: datetime
+    comment: Optional[str] = None
+    done: bool = False
+
+class ProjectCreate(BaseModel):
+    title: str
+    client_name: str
+    client_phone: str
+    milestones: List[MilestoneBase]
+
+class MilestoneResponse(MilestoneBase):
+    id: Optional[str]
+
+class ProjectResponse(BaseModel):
+    id: str
+    title: str
+    company_user_id: str
+    client_name: str
+    client_phone: str
+    milestones: List[MilestoneResponse]
+    created_at: datetime
+    updated_at: Optional[datetime] = None
+
+class ProjectUpdate(BaseModel):
+    title: Optional[str] = None
+    client_name: Optional[str] = None
+    client_phone: Optional[str] = None
+    milestones: Optional[List[MilestoneBase]] = None
 
 # ==== ORDER ====
 class OrderItem(BaseModel):

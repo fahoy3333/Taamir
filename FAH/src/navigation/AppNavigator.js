@@ -25,6 +25,7 @@ import CompanyDashboardScreen from "../screens/company/CompanyDashboardScreen";
 import ProductListScreen from "../screens/product/ProductListScreen";
 import EditProfileScreen from "../screens/profile/EditProfileScreen";
 import UpdateProfileDetailScreen from "../screens/profile/UpdateProfileDetailScreen"; // Import UpdateProfileDetailScreen
+import ProjectTrackerScreen from "../screens/company/ProjectTrackerScreen";
 
 // Bottom Tabs
 import BottomTabs from "./MainTabs";
@@ -95,6 +96,11 @@ export default function AppNavigator() {
         name="CompanyDashboard"
         component={CompanyDashboardScreen}
         options={{ title: t("dashboard") }}
+      />
+      <Stack.Screen
+        name="ProjectTrackerScreen"
+        component={ProjectTrackerScreen}
+        options={{ title: t("projectTracker") }}
       />
       <Stack.Screen
         name="Products"
