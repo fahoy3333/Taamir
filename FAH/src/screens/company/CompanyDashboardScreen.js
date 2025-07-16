@@ -88,8 +88,8 @@ export default function CompanyDashboardScreen() {
   const renderProjectCard = ({ item }) => (
     <TouchableOpacity style={styles.projectCard} onPress={() => handleOpenProject(item)}>
       <Text style={styles.projectName}>{item.title}</Text>
-      <Text style={styles.projectClient}>{t("client")}: {item.client_name}</Text>
-      <Text style={styles.projectPhone}>{t("phone")}: {item.client_phone}</Text>
+      <Text style={styles.projectClient}>{t("Client")}: {item.client_name}</Text>
+      <Text style={styles.projectPhone}>{t("Numéro de téléphone")}: {item.client_phone}</Text>
       <View style={styles.previewLine}>
         {item.milestones.slice(0, 3).map((m, idx) => (
           <View key={idx} style={[styles.milestoneBubble, m.done && styles.milestoneDone]}>

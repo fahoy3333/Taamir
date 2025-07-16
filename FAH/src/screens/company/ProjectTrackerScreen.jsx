@@ -90,22 +90,21 @@ export default function ProjectTrackerScreen() {
     const month = !isNaN(dateObj) ? format(dateObj, "MMM") : "???";
 
     return (
-      <View key={item.id} style={styles.milestoneRow}>
+      <TouchableOpacity key={item.id} style={styles.milestoneRow} onPress={() => handleEdit(item)}>
         <View style={styles.bubbleWrapper}>
-          <TouchableOpacity onPress={() => handleEdit(item)}>
-            <View style={[styles.bubble, item.done && styles.doneBubble]}>
-              <Text style={[styles.bubbleDay, item.done && styles.doneText]}>{day}</Text>
-              <Text style={[styles.bubbleMonth, item.done && styles.doneText]}>{month}</Text>
-            </View>
-          </TouchableOpacity>
+          <View style={[styles.bubble, item.done && styles.doneBubble]}>
+            <Text style={[styles.bubbleDay, item.done && styles.doneText]}>{day}</Text>
+            <Text style={[styles.bubbleMonth, item.done && styles.doneText]}>{month}</Text>
+          </View>
           {!isLast && <View style={styles.verticalLine} />}
         </View>
-        <TouchableOpacity style={styles.titleBox} onPress={() => handleEdit(item)}>
+        <View style={styles.titleBox}>
           <Text style={styles.titleText}>{item.title}</Text>
-        </TouchableOpacity>
-      </View>
+        </View>
+      </TouchableOpacity>
     );
   };
+
 
   const handleEdit = (milestone) => {
     setSelectedMilestone(milestone);
