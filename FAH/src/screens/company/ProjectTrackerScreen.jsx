@@ -8,16 +8,16 @@ import {
   ScrollView,
   Alert,
 } from "react-native";
-import { useRoute, useNavigation } from "@react-navigation/native";
+import { useRoute } from "@react-navigation/native";
 import { format } from "date-fns";
 import MilestoneEditorModal from "./MilestoneEditorModal";
 import MilestoneViewerModal from "./MilestoneViewerModal";
 import { SafeAreaView } from "react-native-safe-area-context";
 import api from "../../services/api";
+import { LinearGradient } from 'expo-linear-gradient';
 
 export default function ProjectTrackerScreen() {
   const route = useRoute();
-  //const navigation = useNavigation();
   const { project, userRole } = route.params;
 
   const [milestones, setMilestones] = useState(
@@ -92,19 +92,30 @@ export default function ProjectTrackerScreen() {
     const day = !isNaN(dateObj) ? format(dateObj, "dd") : "??";
     const month = !isNaN(dateObj) ? format(dateObj, "MMM") : "???";
 
+    const capsuleStyle = item.done ? styles.milestoneCapsuleDone : styles.milestoneCapsulePending;
+
     return (
-      <TouchableOpacity key={item.id} style={styles.milestoneRow} onPress={() => handleEdit(item)}>
-        <View style={styles.bubbleWrapper}>
-          <View style={[styles.bubble, item.done && styles.doneBubble]}>
-            <Text style={[styles.bubbleDay, item.done && styles.doneText]}>{day}</Text>
-            <Text style={[styles.bubbleMonth, item.done && styles.doneText]}>{month}</Text>
-          </View>
+        <TouchableOpacity key={item.id} onPress={() => handleEdit(item)} style={styles.milestoneWrapper} >
+          <LinearGradient
+            colors={item.done ? ['#6fe673ff', '#388E3C'] : ['#efc8adff', '#cb9b6aff']}
+            start={{ x: 0, y: 0 }}
+            end={{ x: 1, y: 1 }}
+            style={[styles.milestoneCapsule]}
+          >
+            <View style={[
+              styles.dateCircle,
+              item.done && styles.dateCircleDone,
+            ]}>
+              <Text style={[styles.bubbleDay]}>{day}</Text>
+              <Text style={[styles.bubbleMonth]}>{month}</Text>
+              {item.done && <Text style={styles.checkmark}>✓</Text>}
+            </View>
+            <Text style={[styles.milestoneText, item.done && styles.doneText]}>
+              {item.title}
+            </Text>
+          </LinearGradient>
           {!isLast && <View style={styles.verticalLine} />}
-        </View>
-        <View style={styles.titleBox}>
-          <Text style={styles.titleText}>{item.title}</Text>
-        </View>
-      </TouchableOpacity>
+        </TouchableOpacity>
     );
   };
 
@@ -153,13 +164,18 @@ export default function ProjectTrackerScreen() {
         readOnly={isReadOnly}
       />
 
-      {!isReadOnly ? (
-      <TouchableOpacity style={styles.addButton} onPress={handleAddMilestone}>
-        <Text style={styles.addButtonText}>＋ Ajouter une étape</Text>
-      </TouchableOpacity>)
-      : 
-      (<View></View>)}
-
+      {!isReadOnly && (
+        <TouchableOpacity style={styles.addButton} onPress={handleAddMilestone}>
+          <LinearGradient
+            colors={["#c99d81ff", "#834417ff"]}
+            start={{ x: 0, y: 0 }}
+            end={{ x: 1, y: 1 }}
+            style={styles.addButtonGradient}
+          >
+            <Text style={styles.addButtonText}>＋ Ajouter une étape</Text>
+          </LinearGradient>
+        </TouchableOpacity>
+      )}
     </SafeAreaView>
   );
 }
@@ -171,14 +187,14 @@ const styles = StyleSheet.create({
     padding: 20,
   },
   projectTitle: {
-    fontSize: 26,
+    fontSize: 28,
     fontWeight: 'bold',
     color: '#8B4513',
     textAlign: 'center',
     marginBottom: 30,
   },
   projectTitleInput: {
-    fontSize: 26,
+    fontSize: 28,
     fontWeight: 'bold',
     textAlign: 'center',
     marginBottom: 30,
@@ -189,81 +205,102 @@ const styles = StyleSheet.create({
   listContent: {
     paddingBottom: 100,
   },
-  milestoneRow: {
+  milestoneWrapper: {
+    alignItems: 'flex-start',
+    marginBottom: 25,
+    position: 'relative',
+    elevation: 3,
+    shadowColor: '#000',
+    shadowOpacity: 0.15,
+    shadowRadius: 6,
+    shadowOffset: { width: 0, height: 2 },
+  },
+  milestoneCapsule: {
     flexDirection: 'row',
     alignItems: 'center',
-    marginBottom: 40,
+    paddingVertical: 10,
+    paddingHorizontal: 18,
+    borderRadius: 20,
+    width: '90%',
+    minHeight: 75,
+    
   },
-  bubbleWrapper: {
-    alignItems: 'center',
-    justifyContent: 'flex-start',
-    marginRight: 15,
-    position: 'relative',
-  },
-  bubble: {
-    width: 70,
-    height: 70,
-    borderRadius: 35,
+  dateCircle: {
+    width: 60,
+    height: 60,
+    borderRadius: 30,
+    backgroundColor: '#FFF',
     borderWidth: 2,
-    borderColor: '#aaa',
+    borderColor: '#ccc',
     justifyContent: 'center',
     alignItems: 'center',
-    backgroundColor: '#FFF',
-    zIndex: 1,
+    marginRight: 16,
+    position: 'relative',
   },
-  doneBubble: {
-    backgroundColor: '#4CAF50',
-    borderColor: '#4CAF50',
+  dateCircleDone: {
+    borderColor: '#12c018ff',
+    borderWidth: 3,
+  },
+  checkmark: {
+    position: 'absolute',
+    bottom: -5,
+    right: -5,
+    backgroundColor: '#12c018ff',
+    borderRadius: 10,
+    paddingHorizontal: 6,
+    paddingVertical: 2,
+    color: '#fff',
+    fontWeight: 'bold',
+    fontSize: 12,
   },
   bubbleDay: {
-    fontSize: 18,
+    fontSize: 16,
     fontWeight: 'bold',
     color: '#333',
   },
   bubbleMonth: {
-    fontSize: 14,
+    fontSize: 12,
     color: '#333',
-    right: 1
   },
   doneText: {
     color: '#FFF',
   },
+  milestoneText: {
+    flex: 1,
+    fontSize: 19,
+    color: '#333',
+    fontWeight: '400',//thickness
+    flexWrap: 'wrap',
+  },
   verticalLine: {
     position: 'absolute',
-    top: 70,
-    left: 33,
+    top: 80,
+    left: 47,
     width: 5,
-    height: 40,
+    height: 25,
     borderLeftWidth: 4,
-    borderLeftColor: '#ccc',
+    borderLeftColor: '#C4A484',
     borderStyle: 'dotted',
-    zIndex: 0,
-  },
-  titleBox: {
-    flex: 1,
-  },
-  titleText: {
-    fontSize: 18,
-    color: '#333',
   },
   addButton: {
     position: 'absolute',
     right: 20,
     bottom: 70,
-    backgroundColor: '#8B4513',
-    paddingVertical: 10,
-    paddingHorizontal: 20,
+    borderRadius: 30,
+    overflow: 'hidden',
+  },
+  addButtonGradient: {
+    paddingVertical: 12,
+    paddingHorizontal: 25,
     borderRadius: 30,
     alignItems: 'center',
     justifyContent: 'center',
-    elevation: 5,
   },
   addButtonText: {
     color: 'white',
-    fontSize: 16,
+    fontSize: 18,
     fontWeight: 'bold',
     textAlign: 'center',
-    bottom: 2,
-    right: 4
+    bottom: 3,
   },
 });

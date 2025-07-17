@@ -31,9 +31,9 @@ export default function ClientProjectsScreen() {
 
   const renderProject = ({ item }) => (
     <TouchableOpacity
-        onPress={() => navigation.navigate("ProjectTrackerScreen", { project: item, userRole: "owner" })}
+        onPress={() => navigation.navigate("ProjectTrackerScreen", { project: item, userRole: "owner" }) }
+        style={styles.projectCard}
     >
-        <View style={styles.projectCard}>
         <Text style={styles.title}>{item.title}</Text>
         <Text style={styles.subtitle}>Client: {item.client_name}</Text>
         <Text style={styles.subtitle}>Téléphone: {item.client_phone}</Text>
@@ -49,7 +49,6 @@ export default function ClientProjectsScreen() {
             </View>
             ))}
             {item.milestones.length > 3 && <Text style={styles.more}>...</Text>}
-        </View>
         </View>
     </TouchableOpacity>
   );
@@ -80,6 +79,7 @@ const styles = StyleSheet.create({
     textAlign: "center",
     marginVertical: 20,
   },
+  
   projectCard: {
     backgroundColor: "#fff",
     borderRadius: 10,

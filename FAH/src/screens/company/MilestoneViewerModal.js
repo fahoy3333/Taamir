@@ -19,7 +19,7 @@ export default function MilestoneViewerModal({ visible, milestone, onClose }) {
           <Text style={styles.value}>{milestone.title}</Text>
 
           <Text style={styles.label}>Date:</Text>
-          <Text style={styles.value}>{format(parsedDate, "yyyy-MM-dd")}</Text>
+          <Text style={styles.value}>{format(new Date(parsedDate), "dd/MM/yyyy")}</Text>
 
           <Text style={styles.label}>Statut:</Text>
           <Text style={styles.value}>{milestone.done ? "✔ Terminé" : "⏳ En cours"}</Text>

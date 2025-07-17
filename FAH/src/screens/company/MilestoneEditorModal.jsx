@@ -90,7 +90,11 @@ export default function MilestoneEditorModal({
             />
 
             <TouchableOpacity onPress={() => setShowDatePicker(true)} style={styles.input}>
-              <Text>{date || "Choisir une date"}</Text>
+              <Text>
+                {isValid(new Date(date))
+                  ? format(new Date(date), "dd/MM/yyyy")
+                  : "Choisir une date"}
+              </Text>
             </TouchableOpacity>
 
             {showDatePicker && (
