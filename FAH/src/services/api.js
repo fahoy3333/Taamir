@@ -2,7 +2,7 @@ import axios from "axios";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { Alert } from "react-native";
 
-const API_BASE_URL = "replace-with-your-api-url"; // Replace with your actual API base URL
+const API_BASE_URL = "http://192.168.0.176:8000"; // Replace with your actual API base URL
 
 const apiClient = axios.create({
   baseURL: API_BASE_URL,
@@ -160,9 +160,7 @@ const api = {
           throw new Error("User ID is required to approve a user.");
         }
         try {
-          const response = await apiClient.put(
-            `/admin/users/${id}/approve`
-          );
+          const response = await apiClient.put(`/admin/users/${id}/approve`);
           console.log("✅ User approved:", response);
           return response;
         } catch (error) {
@@ -396,40 +394,57 @@ const api = {
         console.log("✅ Projects fetched:", response);
         return response;
       } catch (error) {
-        console.error("❌ Error fetching projects:", error.response?.data || error.message);
+        console.error(
+          "❌ Error fetching projects:",
+          error.response?.data || error.message
+        );
         throw error;
       }
     },
 
     createProject: async (projectData) => {
-    try {
-      const response = await apiClient.post("users/me/projects", projectData);
-      console.log("✅ Project created:", response);
-      return response;
-    } catch (error) {
-      console.error("❌ Error creating project:", error.response?.data || error.message);
-      throw error;
-    }
-  },
+      try {
+        const response = await apiClient.post("users/me/projects", projectData);
+        console.log("✅ Project created:", response);
+        return response;
+      } catch (error) {
+        console.error(
+          "❌ Error creating project:",
+          error.response?.data || error.message
+        );
+        throw error;
+      }
+    },
 
     updateProject: async (projectId, projectData) => {
       try {
-        const response = await apiClient.put(`users/me/projects/${projectId}`, projectData);
+        const response = await apiClient.put(
+          `users/me/projects/${projectId}`,
+          projectData
+        );
         console.log(`✅ Project ${projectId} updated:`, response);
         return response;
       } catch (error) {
-        console.error(`❌ Error updating project ${projectId}:`, error.response?.data || error.message);
+        console.error(
+          `❌ Error updating project ${projectId}:`,
+          error.response?.data || error.message
+        );
         throw error;
       }
     },
 
     delete: async (projectId) => {
       try {
-        const response = await apiClient.delete(`users/me/projects/${projectId}`);
+        const response = await apiClient.delete(
+          `users/me/projects/${projectId}`
+        );
         console.log(`✅ Project ${projectId} deleted:`, response);
         return response;
       } catch (error) {
-        console.error(`❌ Error deleting project ${projectId}:`, error.response?.data || error.message);
+        console.error(
+          `❌ Error deleting project ${projectId}:`,
+          error.response?.data || error.message
+        );
         throw error;
       }
     },
