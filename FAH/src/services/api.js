@@ -4,6 +4,7 @@ import { Alert } from "react-native";
 
 const API_BASE_URL = "http://192.168.0.176:8000"; // Replace with your actual API base URL
 
+
 const apiClient = axios.create({
   baseURL: API_BASE_URL,
   timeout: 10000,
@@ -98,7 +99,7 @@ const api = {
     },
     refreshToken: async (refresh_token) =>
       await apiClient.post("/auth/refresh-token", { refresh_token }),
-    // Fix the endpoint for updating the profile
+    
     updateProfile: async (data) => {
       try {
         const response = await apiClient.put("/users/me", data); // Correct endpoint
@@ -130,6 +131,7 @@ const api = {
         throw error;
       }
     },
+
   },
 
   admin: {
@@ -363,6 +365,10 @@ const api = {
   },
 
   companies: {
+    getProjectsByUser: async (userId) => {
+      const response = await apiClient.get(`/users/${userId}/client_projects`);
+      return response;
+    },
     getByCategory: async (categoryId) => {
       try {
         const response = await apiClient.get(
@@ -388,9 +394,9 @@ const api = {
         throw error;
       }
     },
-    getCompanyProjects: async (projectData) => {
+    getCompanyProjects: async () => {
       try {
-        const response = await apiClient.get("users/me/projects", projectData);
+        const response = await apiClient.get("users/me/projects");
         console.log("✅ Projects fetched:", response);
         return response;
       } catch (error) {
@@ -405,6 +411,7 @@ const api = {
     createProject: async (projectData) => {
       try {
         const response = await apiClient.post("users/me/projects", projectData);
+<<<<<<< HEAD
         console.log("✅ Project created:", response);
         return response;
       } catch (error) {
@@ -412,6 +419,12 @@ const api = {
           "❌ Error creating project:",
           error.response?.data || error.message
         );
+=======
+        console.log("✅ Project created:", response); 
+        return response;
+      } catch (error) {
+        console.error("❌ Error creating project:", error.response?.data || error.message);
+>>>>>>> 384f690777e45113671ceb8af6892bad9989bc27
         throw error;
       }
     },
@@ -433,7 +446,7 @@ const api = {
       }
     },
 
-    delete: async (projectId) => {
+    deleteProject: async (projectId) => {
       try {
         const response = await apiClient.delete(
           `users/me/projects/${projectId}`
@@ -510,20 +523,12 @@ api.companies = {
       throw error;
     }
   },
-  getUserByPhone: async (phone) => {
-    try {
-      const response = await apiClient.get("/companies/users/by-phone", {
-        params: { phone },
-      });
-      return response;
-    } catch (error) {
-      console.error("❌ Error fetching user by phone:", error.message);
-      throw error;
-    }
-  },
+  getUserByPhone: api.companies.getUserByPhone,
   getCompanyProjects: api.companies.getCompanyProjects,
   createProject: api.companies.createProject,
   updateProject: api.companies.updateProject,
+  getProjectsByUser: api.companies.getProjectsByUser,
+  deleteProject: api.companies.deleteProject,
 };
 
 export default api;

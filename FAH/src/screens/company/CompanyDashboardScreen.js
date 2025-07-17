@@ -15,6 +15,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { useLanguage } from "../../context/LanguageContext";
 import { format } from "date-fns";
 import api from "../../services/api";
+import { Ionicons } from "@expo/vector-icons";
 
 export default function CompanyDashboardScreen() {
   const navigation = useNavigation();
@@ -33,6 +34,7 @@ export default function CompanyDashboardScreen() {
 
   const fetchProjects = async () => {
     try {
+      console.log("🔄 Fetching company projects...");
       const fetched = await api.companies.getCompanyProjects();
       setProjects(fetched);
     } catch (error) {
@@ -46,7 +48,7 @@ export default function CompanyDashboardScreen() {
     try {
       const matchedUser = await api.companies.getUserByPhone(clientPhone.trim());
 
-      if (!matchedUser?.data) {
+      if (!matchedUser) {
         Alert.alert("Erreur", "Aucun utilisateur trouvé avec ce numéro de téléphone.");
         return;
       }
@@ -85,25 +87,58 @@ export default function CompanyDashboardScreen() {
     navigation.navigate("ProjectTrackerScreen", { project });
   };
 
+  const confirmDelete = (projectId) => {
+    Alert.alert(
+      "Confirmation",
+      "Êtes-vous sûr de vouloir supprimer ce projet définitivement ?",
+      [
+        { text: "Annuler", style: "cancel" },
+        {
+          text: "Supprimer",
+          style: "destructive",
+          onPress: () => deleteProject(projectId),
+        },
+      ]
+    );
+  };
+
+  const deleteProject = async (projectId) => {
+    try {
+      await api.companies.deleteProject(projectId);
+      setProjects((prev) => prev.filter((proj) => proj.id !== projectId));
+    } catch (error) {
+      console.error("Error deleting project:", error.message);
+      Alert.alert("Erreur", "Impossible de supprimer le projet.");
+    }
+  };
+
   const renderProjectCard = ({ item }) => (
-    <TouchableOpacity style={styles.projectCard} onPress={() => handleOpenProject(item)}>
-      <Text style={styles.projectName}>{item.title}</Text>
-      <Text style={styles.projectClient}>{t("Client")}: {item.client_name}</Text>
-      <Text style={styles.projectPhone}>{t("Numéro de téléphone")}: {item.client_phone}</Text>
-      <View style={styles.previewLine}>
-        {item.milestones.slice(0, 3).map((m, idx) => (
-          <View key={idx} style={[styles.milestoneBubble, m.done && styles.milestoneDone]}>
-            <Text style={[styles.dateText, m.done && styles.dateTextDone]}>
-              {format(new Date(m.date), "d")}
-            </Text>
-            <Text style={[styles.monthText, m.done && styles.dateTextDone]}>
-              {format(new Date(m.date), "MMM")}
-            </Text>
-          </View>
-        ))}
-        {item.milestones.length > 3 && <Text style={styles.moreMilestones}>...</Text>}
-      </View>
-    </TouchableOpacity>
+    <View style={styles.projectCardWrapper}>
+      <TouchableOpacity style={styles.projectCard} onPress={() => handleOpenProject(item)}>
+        <Text style={styles.projectName}>{item.title}</Text>
+        <Text style={styles.projectClient}>{t("Client")}: {item.client_name}</Text>
+        <Text style={styles.projectPhone}>{t("Numéro de téléphone")}: {item.client_phone}</Text>
+        <View style={styles.previewLine}>
+          {item.milestones.slice(0, 3).map((m, idx) => (
+            <View key={idx} style={[styles.milestoneBubble, m.done && styles.milestoneDone]}>
+              <Text style={[styles.dateText, m.done && styles.dateTextDone]}>
+                {format(new Date(m.date), "d")}
+              </Text>
+              <Text style={[styles.monthText, m.done && styles.dateTextDone]}>
+                {format(new Date(m.date), "MMM")}
+              </Text>
+            </View>
+          ))}
+          {item.milestones.length > 3 && <Text style={styles.moreMilestones}>...</Text>}
+        </View>
+        <TouchableOpacity
+          style={styles.deleteButton}
+          onPress={() => confirmDelete(item.id)}
+        >
+          <Ionicons name="trash" size={20} color="#fff" />
+        </TouchableOpacity>
+      </TouchableOpacity>
+    </View>
   );
 
   return (
@@ -239,4 +274,24 @@ const styles = StyleSheet.create({
   monthText: { fontSize: 8, color: "#333" },
   dateTextDone: { color: "#fff" },
   moreMilestones: { marginLeft: 8, color: "#999", fontSize: 18, fontWeight: "bold" },
+  projectCardWrapper: {
+    marginBottom: 15,
+    position: "relative",
+  },
+  deleteButton: {
+    position: "absolute",
+    bottom: 14,
+    right: 10,
+    backgroundColor: "#FF6B6B",
+    width: 36,
+    height: 36,
+    borderRadius: 18,
+    justifyContent: "center",
+    alignItems: "center",
+    elevation: 2,
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 1 },
+    shadowOpacity: 0.2,
+    shadowRadius: 2,
+  },
 });

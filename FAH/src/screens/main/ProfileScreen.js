@@ -6,16 +6,16 @@ import {
   TouchableOpacity,
   ScrollView,
   Platform,
-  SafeAreaView,
   Modal,
   Image,
   Alert,
-  Dimensions, // ✅ Ensure Dimensions is imported
+  Dimensions,
 } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
 import { useNavigation } from "@react-navigation/native";
 import { useAuth } from "../../context/AuthContext";
 import { useLanguage } from "../../context/LanguageContext";
+import { SafeAreaView } from "react-native-safe-area-context";
 
 const { width } = Dimensions.get("window");
 const CARD_WIDTH = width - 40;
@@ -140,6 +140,31 @@ export default function ProfileScreen() {
             </LinearGradient>
           </TouchableOpacity>
         </View>
+
+        {user?.role === "owner" && (
+          <View style={styles.section}>
+            <Text style={styles.sectionTitle}>
+              {isArabic ? "مشاريعي" : "Mes Projets"}
+            </Text>
+            <TouchableOpacity
+              style={styles.ordersButton}
+              onPress={() => {
+                navigation.navigate("ClientProjectsScreen", { userId: user?.user_id });
+              }}
+            >
+              <LinearGradient
+                colors={["#8B4513", "#594039"]}
+                style={styles.ordersGradient}
+                start={{ x: 0, y: 0 }}
+                end={{ x: 1, y: 1 }}
+              >
+                <Text style={styles.ordersButtonText}>
+                  {isArabic ? "عرض مشاريعي" : "Voir mes projets"}
+                </Text>
+              </LinearGradient>
+            </TouchableOpacity>
+          </View>
+        )}
 
         <TouchableOpacity
           style={styles.downloadButton}
@@ -320,6 +345,7 @@ const styles = StyleSheet.create({
     shadowOpacity: 0.2,
     shadowRadius: 8,
     elevation: 7,
+    bottom: 10,
   },
   downloadGradient: {
     padding: 18,

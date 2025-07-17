@@ -11,13 +11,14 @@ import {
 import { useRoute, useNavigation } from "@react-navigation/native";
 import { format } from "date-fns";
 import MilestoneEditorModal from "./MilestoneEditorModal";
+import MilestoneViewerModal from "./MilestoneViewerModal";
 import { SafeAreaView } from "react-native-safe-area-context";
 import api from "../../services/api";
 
 export default function ProjectTrackerScreen() {
   const route = useRoute();
   //const navigation = useNavigation();
-  const { project } = route.params;
+  const { project, userRole } = route.params;
 
   const [milestones, setMilestones] = useState(
     [...project.milestones].sort((a, b) => new Date(a.date) - new Date(b.date))
@@ -26,6 +27,8 @@ export default function ProjectTrackerScreen() {
   const [modalVisible, setModalVisible] = useState(false);
   const [editingTitle, setEditingTitle] = useState(false);
   const [projectTitle, setProjectTitle] = useState(project.title);
+  const isReadOnly = userRole === "owner";
+  const [viewerVisible, setViewerVisible] = useState(false);
 
   const saveProjectChanges = async (updatedMilestones, updatedTitle) => {
     try {
@@ -105,10 +108,13 @@ export default function ProjectTrackerScreen() {
     );
   };
 
-
   const handleEdit = (milestone) => {
     setSelectedMilestone(milestone);
-    setModalVisible(true);
+    if (isReadOnly) {
+      setViewerVisible(true);
+    } else {
+      setModalVisible(true);
+    }
   };
 
   return (
@@ -131,6 +137,12 @@ export default function ProjectTrackerScreen() {
         {milestones.map((item, index) => renderMilestone(item, index))}
       </ScrollView>
 
+      <MilestoneViewerModal
+        visible={viewerVisible}
+        milestone={selectedMilestone}
+        onClose={() => setViewerVisible(false)}
+      />
+
       <MilestoneEditorModal
         visible={modalVisible}
         milestone={selectedMilestone}
@@ -138,11 +150,16 @@ export default function ProjectTrackerScreen() {
         onSave={handleMilestoneSave}
         onMarkDone={handleMarkDone}
         onDelete={handleDelete}
+        readOnly={isReadOnly}
       />
 
+      {!isReadOnly ? (
       <TouchableOpacity style={styles.addButton} onPress={handleAddMilestone}>
         <Text style={styles.addButtonText}>＋ Ajouter une étape</Text>
-      </TouchableOpacity>
+      </TouchableOpacity>)
+      : 
+      (<View></View>)}
+
     </SafeAreaView>
   );
 }
