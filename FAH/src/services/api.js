@@ -4,7 +4,6 @@ import { Alert } from "react-native";
 
 const API_BASE_URL = "http://192.168.0.176:8000"; // Replace with your actual API base URL
 
-
 const apiClient = axios.create({
   baseURL: API_BASE_URL,
   timeout: 10000,
@@ -99,7 +98,7 @@ const api = {
     },
     refreshToken: async (refresh_token) =>
       await apiClient.post("/auth/refresh-token", { refresh_token }),
-    
+
     updateProfile: async (data) => {
       try {
         const response = await apiClient.put("/users/me", data); // Correct endpoint
@@ -131,7 +130,6 @@ const api = {
         throw error;
       }
     },
-
   },
 
   admin: {
@@ -411,7 +409,6 @@ const api = {
     createProject: async (projectData) => {
       try {
         const response = await apiClient.post("users/me/projects", projectData);
-<<<<<<< HEAD
         console.log("✅ Project created:", response);
         return response;
       } catch (error) {
@@ -419,12 +416,6 @@ const api = {
           "❌ Error creating project:",
           error.response?.data || error.message
         );
-=======
-        console.log("✅ Project created:", response); 
-        return response;
-      } catch (error) {
-        console.error("❌ Error creating project:", error.response?.data || error.message);
->>>>>>> 384f690777e45113671ceb8af6892bad9989bc27
         throw error;
       }
     },
