@@ -43,13 +43,18 @@ export default function CompanyDashboardScreen() {
   };
 
   const addProject = async () => {
-    if (!projectName.trim() || !clientName.trim() || !clientPhone.trim()) return;
+    if (!projectName.trim() || !clientName.trim() || !clientPhone.trim())
+      return;
 
     try {
-      const matchedUser = await api.companies.getUserByPhone(clientPhone.trim());
-
+      const matchedUser = await api.companies.getUserByPhone(
+        clientPhone.trim()
+      );
       if (!matchedUser) {
-        Alert.alert("Erreur", "Aucun utilisateur trouvé avec ce numéro de téléphone.");
+        Alert.alert(
+          "Erreur",
+          "Aucun utilisateur trouvé avec ce numéro de téléphone."
+        );
         return;
       }
 
@@ -67,7 +72,11 @@ export default function CompanyDashboardScreen() {
         milestones: [
           { title: "Kickoff Meeting", date: milestoneDates[0], done: false },
           { title: "Development Phase", date: milestoneDates[1], done: false },
-          { title: "Delivery & Feedback", date: milestoneDates[2], done: false },
+          {
+            title: "Delivery & Feedback",
+            date: milestoneDates[2],
+            done: false,
+          },
         ],
       };
 
@@ -114,13 +123,23 @@ export default function CompanyDashboardScreen() {
 
   const renderProjectCard = ({ item }) => (
     <View style={styles.projectCardWrapper}>
-      <TouchableOpacity style={styles.projectCard} onPress={() => handleOpenProject(item)}>
+      <TouchableOpacity
+        style={styles.projectCard}
+        onPress={() => handleOpenProject(item)}
+      >
         <Text style={styles.projectName}>{item.title}</Text>
-        <Text style={styles.projectClient}>{t("Client")}: {item.client_name}</Text>
-        <Text style={styles.projectPhone}>{t("Numéro de téléphone")}: {item.client_phone}</Text>
+        <Text style={styles.projectClient}>
+          {t("Client")}: {item.client_name}
+        </Text>
+        <Text style={styles.projectPhone}>
+          {t("Numéro de téléphone")}: {item.client_phone}
+        </Text>
         <View style={styles.previewLine}>
           {item.milestones.slice(0, 3).map((m, idx) => (
-            <View key={idx} style={[styles.milestoneBubble, m.done && styles.milestoneDone]}>
+            <View
+              key={idx}
+              style={[styles.milestoneBubble, m.done && styles.milestoneDone]}
+            >
               <Text style={[styles.dateText, m.done && styles.dateTextDone]}>
                 {format(new Date(m.date), "d")}
               </Text>
@@ -129,7 +148,9 @@ export default function CompanyDashboardScreen() {
               </Text>
             </View>
           ))}
-          {item.milestones.length > 3 && <Text style={styles.moreMilestones}>...</Text>}
+          {item.milestones.length > 3 && (
+            <Text style={styles.moreMilestones}>...</Text>
+          )}
         </View>
         <TouchableOpacity
           style={styles.deleteButton}
@@ -143,7 +164,10 @@ export default function CompanyDashboardScreen() {
 
   return (
     <SafeAreaView style={styles.container}>
-      <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : "height"} style={{ flex: 1 }}>
+      <KeyboardAvoidingView
+        behavior={Platform.OS === "ios" ? "padding" : "height"}
+        style={{ flex: 1 }}
+      >
         <FlatList
           data={projects}
           keyExtractor={(item) => item.id}
@@ -153,7 +177,9 @@ export default function CompanyDashboardScreen() {
               <Text style={styles.title}>{t("companyDashboard")}</Text>
 
               <View style={styles.card}>
-                <Text style={styles.cardTitle}>{t("Créer un nouveau projet")}</Text>
+                <Text style={styles.cardTitle}>
+                  {t("Créer un nouveau projet")}
+                </Text>
                 <TextInput
                   style={styles.input}
                   placeholder={t("projectName")}
@@ -180,7 +206,9 @@ export default function CompanyDashboardScreen() {
 
               <Text style={styles.sectionTitle}>{t("Vos projets:")}</Text>
               {projects.length === 0 && (
-                <Text style={styles.noProjects}>{t("Aucun projet pour le moment")}</Text>
+                <Text style={styles.noProjects}>
+                  {t("Aucun projet pour le moment")}
+                </Text>
               )}
             </View>
           }
@@ -211,7 +239,12 @@ const styles = StyleSheet.create({
     shadowRadius: 4,
     elevation: 2,
   },
-  cardTitle: { fontSize: 18, fontWeight: "600", marginBottom: 10, color: "#8B4513" },
+  cardTitle: {
+    fontSize: 18,
+    fontWeight: "600",
+    marginBottom: 10,
+    color: "#8B4513",
+  },
   input: {
     borderWidth: 1,
     borderColor: "#ccc",
@@ -252,7 +285,12 @@ const styles = StyleSheet.create({
     shadowRadius: 3,
     elevation: 1,
   },
-  projectName: { fontSize: 18, fontWeight: "bold", color: "#8B4513", marginBottom: 5 },
+  projectName: {
+    fontSize: 18,
+    fontWeight: "bold",
+    color: "#8B4513",
+    marginBottom: 5,
+  },
   projectClient: { fontSize: 14, color: "#444", marginBottom: 10 },
   projectPhone: { fontSize: 13, color: "#666", marginBottom: 10 },
   previewLine: { flexDirection: "row", alignItems: "center", gap: 6 },
@@ -273,7 +311,12 @@ const styles = StyleSheet.create({
   dateText: { fontSize: 10, fontWeight: "bold", color: "#333" },
   monthText: { fontSize: 8, color: "#333" },
   dateTextDone: { color: "#fff" },
-  moreMilestones: { marginLeft: 8, color: "#999", fontSize: 18, fontWeight: "bold" },
+  moreMilestones: {
+    marginLeft: 8,
+    color: "#999",
+    fontSize: 18,
+    fontWeight: "bold",
+  },
   projectCardWrapper: {
     marginBottom: 15,
     position: "relative",

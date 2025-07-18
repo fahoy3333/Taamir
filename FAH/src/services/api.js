@@ -388,6 +388,10 @@ const api = {
         });
         return response;
       } catch (error) {
+        if (error.response?.status === 404) {
+          // Utilisateur non trouvé
+          return null;
+        }
         console.error("❌ Error fetching user by phone:", error.message);
         throw error;
       }
