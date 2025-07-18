@@ -28,12 +28,19 @@ apiClient.interceptors.request.use(async (config) => {
 apiClient.interceptors.response.use(
   (response) => {
     console.log("✅ API Response:", response.config?.url, response.data);
-    return response.data; // Only return the actual data
+    return response.data;
   },
   async (error) => {
     console.error("❌ API Error:", error.message);
 
-    if (error.response?.status === 401) {
+    const originalRequest = error.config;
+
+    // 🛑 Avoid retry loop for login or refresh-token routes
+    const isAuthRoute =
+      originalRequest.url.includes("/auth/login") ||
+      originalRequest.url.includes("/auth/refresh-token");
+
+    if (error.response?.status === 401 && !isAuthRoute) {
       console.warn("⚠️ Unauthorized – trying token refresh...");
       try {
         const refreshToken = await AsyncStorage.getItem("refresh_token");
@@ -44,8 +51,9 @@ apiClient.interceptors.response.use(
           await AsyncStorage.setItem("auth_token", access_token);
           await AsyncStorage.setItem("refresh_token", refresh_token);
 
-          error.config.headers.Authorization = `Bearer ${access_token}`;
-          return apiClient.request(error.config);
+          // Retry original request with new token
+          originalRequest.headers.Authorization = `Bearer ${access_token}`;
+          return apiClient.request(originalRequest);
         }
       } catch (refreshError) {
         console.error("❌ Refresh token failed:", refreshError.message);
@@ -57,6 +65,7 @@ apiClient.interceptors.response.use(
     return Promise.reject(error);
   }
 );
+
 
 const api = {
   auth: {

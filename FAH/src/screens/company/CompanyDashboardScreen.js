@@ -50,6 +50,10 @@ export default function CompanyDashboardScreen() {
       const matchedUser = await api.companies.getUserByPhone(
         clientPhone.trim()
       );
+<<<<<<< HEAD
+=======
+
+>>>>>>> b527d1ca254578e6a5d5e432970c9afcee78dfc6
       if (!matchedUser) {
         Alert.alert(
           "Erreur",
@@ -59,10 +63,17 @@ export default function CompanyDashboardScreen() {
       }
 
       const today = new Date();
+
       const milestoneDates = [
-        today,
-        new Date(today.getTime() + 7 * 24 * 60 * 60 * 1000),
-        new Date(today.getTime() + 14 * 24 * 60 * 60 * 1000),
+        format(today, "yyyy-MM-dd"),
+        format(
+          new Date(today.getTime() + 7 * 24 * 60 * 60 * 1000),
+          "yyyy-MM-dd"
+        ),
+        format(
+          new Date(today.getTime() + 14 * 24 * 60 * 60 * 1000),
+          "yyyy-MM-dd"
+        ),
       ];
 
       const projectPayload = {
@@ -70,10 +81,25 @@ export default function CompanyDashboardScreen() {
         client_name: clientName,
         client_phone: clientPhone,
         milestones: [
+<<<<<<< HEAD
           { title: "Kickoff Meeting", date: milestoneDates[0], done: false },
           { title: "Development Phase", date: milestoneDates[1], done: false },
           {
             title: "Delivery & Feedback",
+=======
+          {
+            title: "Réunion de lancement",
+            date: milestoneDates[0],
+            done: false,
+          },
+          {
+            title: "Phase de développement",
+            date: milestoneDates[1],
+            done: false,
+          },
+          {
+            title: "Livraison et retour",
+>>>>>>> b527d1ca254578e6a5d5e432970c9afcee78dfc6
             date: milestoneDates[2],
             done: false,
           },
@@ -323,7 +349,7 @@ const styles = StyleSheet.create({
   },
   deleteButton: {
     position: "absolute",
-    bottom: 14,
+    bottom: 13,
     right: 10,
     backgroundColor: "#FF6B6B",
     width: 36,
@@ -332,9 +358,9 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     alignItems: "center",
     elevation: 2,
-    shadowColor: "#000",
+/*     shadowColor: "#000",
     shadowOffset: { width: 0, height: 1 },
     shadowOpacity: 0.2,
-    shadowRadius: 2,
+    shadowRadius: 2, */
   },
 });
